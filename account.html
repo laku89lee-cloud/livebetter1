@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>My account | My Blog</title>
+  <meta name="description" content="">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-title="account.title" data-desc="account.desc">
+  <div id="site-header"></div>
+
+  <main>
+    <div class="form-wrap">
+      <div class="narrow" style="width:min(560px,100% - 2.5rem)">
+        <h1 class="center" style="font-size:2.2rem" data-i18n="account.h1">My account</h1>
+        <div class="form-card" style="margin-top:2rem">
+          <div id="account-notice" class="notice" hidden></div>
+          <div id="account-body"><div class="loading" data-i18n="list.loading">Loading&hellip;</div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async () => {
+      const t = I18N.t;
+      const { db, session, configured } = await App.init();
+      const body = document.getElementById("account-body");
+      const note = document.getElementById("account-notice");
+      if (!configured) { body.innerHTML = `<p>${App.esc(t("common.notConnected"))}</p>`; return; }
+      if (!session) { location.replace("login.html"); return; }
+
+      async function render() {
+        const { data: p, error } = await db.from("profiles")
+          .select("username,email,newsletter_consent,newsletter_consent_at").eq("id", session.user.id).maybeSingle();
+        if (error || !p) { body.innerHTML = `<p>${App.esc(t("account.errProfile"))}</p>`; return; }
+        const on = p.newsletter_consent;
+        body.innerHTML = `
+          <dl style="margin:0 0 1.6rem">
+            <dt class="muted" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.08em">${App.esc(t("account.username"))}</dt>
+            <dd style="margin:0 0 1rem;font-weight:600">${App.esc(p.username)}</dd>
+            <dt class="muted" style="font-size:.8rem;text-transform:uppercase;letter-spacing:.08em">${App.esc(t("account.email"))}</dt>
+            <dd style="margin:0;font-weight:600">${App.esc(p.email || session.user.email)}</dd>
+          </dl>
+          <hr style="border:0;border-top:1px solid var(--line);margin:1.5rem 0">
+          <h3>${App.esc(t("account.newsletter"))}</h3>
+          <p>${App.esc(on ? t("account.on") : t("account.off"))}</p>
+          <button id="newsletter-btn" class="btn ${on ? "btn-danger-ghost" : ""}" type="button">${App.esc(on ? t("account.unsubscribe") : t("account.subscribe"))}</button>`;
+        document.getElementById("newsletter-btn").addEventListener("click", async (e) => {
+          e.target.disabled = true;
+          const { error: err } = await db.from("profiles")
+            .update({ newsletter_consent: !on, newsletter_consent_at: !on ? new Date().toISOString() : null })
+            .eq("id", session.user.id);
+          if (err) { e.target.disabled = false; return App.notice(note, "error", App.friendlyError(err)); }
+          App.notice(note, "success", on ? t("account.okOff") : t("account.okOn"));
+          render();
+        });
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

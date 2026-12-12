@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Contact | My Blog</title>
+  <meta name="description" content="">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-title="contact.title" data-desc="contact.desc">
+  <div id="site-header"></div>
+
+  <main>
+    <section class="section">
+      <div class="container two-col">
+        <div>
+          <span class="eyebrow" data-i18n="contact.eyebrow">Contact</span>
+          <h1 data-i18n="contact.h1">Get in touch</h1>
+          <p class="lead" data-i18n="contact.lead">Questions, ideas or feedback? Send a message and we will reply as soon as we can.</p>
+          <p><span data-i18n="contact.mail">Prefer email? Write to</span> <a id="contact-email" href="#"></a></p>
+        </div>
+        <div class="form-card">
+          <div id="contact-notice" class="notice" hidden></div>
+          <form id="contact-form" novalidate>
+            <div class="field"><label for="name" data-i18n="contact.name">Your name</label><input id="name" type="text" maxlength="100" required autocomplete="name"></div>
+            <div class="field"><label for="email" data-i18n="contact.email">Your email</label><input id="email" type="email" maxlength="200" required autocomplete="email"></div>
+            <div class="field"><label for="message" data-i18n="contact.message">Message</label><textarea id="message" maxlength="5000" required></textarea></div>
+            <div class="honeypot" aria-hidden="true"><label><span data-i18n="contact.honey">Leave empty</span> <input id="website" type="text" tabindex="-1" autocomplete="off"></label></div>
+            <button class="btn" type="submit" id="contact-submit" data-i18n="contact.send">Send message</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async () => {
+      const t = I18N.t;
+      const { db, configured } = await App.init();
+      const mail = document.getElementById("contact-email");
+      mail.textContent = App.config.CONTACT_EMAIL; mail.href = "mailto:" + App.config.CONTACT_EMAIL;
+      const form = document.getElementById("contact-form");
+      const note = document.getElementById("contact-notice");
+      const btn = document.getElementById("contact-submit");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = form.name.value.trim(), email = form.email.value.trim(), message = form.message.value.trim();
+        if (document.getElementById("website").value) return; // spam bots fill this hidden field
+        if (!name || !email || !message) return App.notice(note, "error", t("contact.errFill"));
+        if (!/^\S+@\S+\.\S+$/.test(email)) return App.notice(note, "error", t("contact.errEmail"));
+        if (!configured) return App.notice(note, "error", t("common.notConnected"));
+        btn.disabled = true;
+        const { error } = await db.from("contact_messages").insert({ name, email, message });
+        btn.disabled = false;
+        if (error) return App.notice(note, "error", t("contact.errSend") + " " + App.friendlyError(error));
+        form.reset();
+        App.notice(note, "success", t("contact.ok"));
+      });
+    })();
+  </script>
+</body>
+</html>

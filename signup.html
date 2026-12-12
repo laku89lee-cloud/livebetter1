@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Sign up | My Blog</title>
+  <meta name="description" content="">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-title="signup.title" data-desc="signup.desc">
+  <div id="site-header"></div>
+
+  <main>
+    <div class="form-wrap">
+      <div class="narrow" style="width:min(480px,100% - 2.5rem)">
+        <h1 class="center" style="font-size:2.2rem" data-i18n="signup.h1">Create your account</h1>
+        <p class="center muted" data-i18n="signup.sub">Free, and only takes a minute.</p>
+        <div class="form-card">
+          <div id="signup-notice" class="notice" hidden></div>
+          <form id="signup-form" novalidate>
+            <div class="field">
+              <label for="username" data-i18n="signup.username">Username</label>
+              <input id="username" type="text" minlength="3" maxlength="30" required autocomplete="username">
+              <div class="hint" data-i18n="signup.usernameHint">3&ndash;30 characters: letters, numbers and underscores.</div>
+            </div>
+            <div class="field"><label for="email" data-i18n="signup.email">Email</label><input id="email" type="email" required autocomplete="email"></div>
+            <div class="field">
+              <label for="password" data-i18n="signup.password">Password</label>
+              <input id="password" type="password" minlength="8" required autocomplete="new-password">
+              <div class="hint" data-i18n="signup.passwordHint">At least 8 characters.</div>
+            </div>
+            <div class="field check">
+              <input id="newsletter" type="checkbox">
+              <label for="newsletter" style="font-weight:400;margin:0" data-i18n="signup.newsletter">Yes, I would like to receive the newsletter (optional). You can unsubscribe at any time from your account.</label>
+            </div>
+            <button class="btn" type="submit" id="signup-submit" style="width:100%" data-i18n="signup.submit">Create account</button>
+          </form>
+          <p class="form-alt"><span data-i18n="signup.have">Already have an account?</span> <a href="login.html" data-i18n="signup.haveLink">Log in</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async () => {
+      const t = I18N.t;
+      const { db, session, configured } = await App.init();
+      if (session) { location.replace("account.html"); return; }
+      const form = document.getElementById("signup-form");
+      const note = document.getElementById("signup-notice");
+      const btn = document.getElementById("signup-submit");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!configured) return App.notice(note, "error", t("common.notConnected"));
+        const username = form.username.value.trim();
+        const email = form.email.value.trim();
+        const password = form.password.value;
+        const consent = form.newsletter.checked;
+
+        if (!/^[A-Za-z0-9_]{3,30}$/.test(username)) return App.notice(note, "error", t("signup.errUsername"));
+        if (!/^\S+@\S+\.\S+$/.test(email)) return App.notice(note, "error", t("contact.errEmail"));
+        if (password.length < 8) return App.notice(note, "error", t("signup.errPassword"));
+
+        btn.disabled = true; App.notice(note, "info", t("signup.creating"));
+        const free = await db.rpc("username_available", { name: username });
+        if (free.error) { btn.disabled = false; return App.notice(note, "error", App.friendlyError(free.error)); }
+        if (free.data === false) { btn.disabled = false; return App.notice(note, "error", t("signup.taken")); }
+
+        const { data, error } = await db.auth.signUp({
+          email, password,
+          options: {
+            data: { username, newsletter_consent: consent },
+            emailRedirectTo: new URL("login.html", location.href).href,
+          },
+        });
+        btn.disabled = false;
+        if (error) return App.notice(note, "error", App.friendlyError(error));
+
+        if (data.session) { location.href = "account.html"; return; }
+        form.hidden = true;
+        App.notice(note, "success", t("signup.confirm", { email }));
+      });
+    })();
+  </script>
+</body>
+</html>

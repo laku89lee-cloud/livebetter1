@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Log in | My Blog</title>
+  <meta name="description" content="">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-title="login.title" data-desc="login.desc">
+  <div id="site-header"></div>
+
+  <main>
+    <div class="form-wrap">
+      <div class="narrow" style="width:min(440px,100% - 2.5rem)">
+        <h1 class="center" style="font-size:2.2rem" data-i18n="login.h1">Welcome back</h1>
+        <p class="center muted" data-i18n="login.sub">Log in to manage your account.</p>
+        <div class="form-card">
+          <div id="login-notice" class="notice" hidden></div>
+          <form id="login-form" novalidate>
+            <div class="field"><label for="email" data-i18n="signup.email">Email</label><input id="email" type="email" required autocomplete="email"></div>
+            <div class="field"><label for="password" data-i18n="signup.password">Password</label><input id="password" type="password" required autocomplete="current-password"></div>
+            <button class="btn" type="submit" id="login-submit" style="width:100%" data-i18n="login.submit">Log in</button>
+          </form>
+          <p class="form-alt"><span data-i18n="login.new">New here?</span> <a href="signup.html" data-i18n="login.create">Create an account</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="site-footer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async () => {
+      const t = I18N.t;
+      const { db, session, configured } = await App.init();
+      // Arriving from the email confirmation link signs the user in automatically
+      if (session) { location.replace("account.html"); return; }
+      const form = document.getElementById("login-form");
+      const note = document.getElementById("login-notice");
+      const btn = document.getElementById("login-submit");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!configured) return App.notice(note, "error", t("common.notConnected"));
+        btn.disabled = true; App.notice(note, "info", t("login.loggingIn"));
+        const { error } = await db.auth.signInWithPassword({ email: form.email.value.trim(), password: form.password.value });
+        btn.disabled = false;
+        if (error) {
+          const msg = /Invalid login/i.test(error.message) ? t("login.errInvalid")
+                    : /not confirmed/i.test(error.message) ? t("login.errConfirm")
+                    : App.friendlyError(error);
+          return App.notice(note, "error", msg);
+        }
+        location.href = "account.html";
+      });
+    })();
+  </script>
+</body>
+</html>
