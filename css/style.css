@@ -32,7 +32,7 @@
   --draft-ink: #8a5a00;
   --footer-bg: #14181f;
   --footer-line: #2a303a;
-  --logo-chip: transparent;   /* light box behind the logo (used in dark mode) */
+  /*--logo-chip: transparent;    light box behind the logo (used in dark mode) */
   --radius: 14px;
   --shadow: 0 1px 2px rgba(20, 30, 50, .05), 0 8px 24px rgba(20, 30, 50, .06);
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -71,7 +71,7 @@
     --draft-ink: #f0c866;
     --footer-bg: #0a0c0f;
     --footer-line: #232932;
-    --logo-chip: #ffffff;
+    --logo-chip: transparent;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
   }
 }
@@ -232,9 +232,9 @@ code { background: var(--code-bg); padding: .1em .4em; border-radius: 4px; font-
 .footer-bottom { border-top: 1px solid var(--footer-line); padding: 1.3rem 0 2rem; font-size: .85rem; }
 @media (max-width: 700px) { .footer-grid { grid-template-columns: 1fr; gap: 2rem; } }
 /* The footer is always dark, so the logo sits on a small white box to stay readable.
-   (Delete this line if you provide a light logo with LOGO_DARK in js/config.js) */
+   (Delete this line if you provide a light logo with LOGO_DARK in js/config.js) 
 .site-footer .footer-logo { background: #fff; padding: .45rem .7rem; border-radius: 10px; }
-@media (prefers-color-scheme: dark) { .brand-logo { padding: .3rem .55rem; } }
+@media (prefers-color-scheme: dark) { .brand-logo { padding: .3rem .55rem; } }*/
 .has-dark-logo .brand-logo, .has-dark-logo .footer-logo { background: transparent !important; padding: 0 !important; }
 
 /* ---------- admin ---------- */
