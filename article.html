@@ -45,7 +45,8 @@
       const desc = document.querySelector('meta[name="description"]');
       if (desc && post.excerpt) desc.setAttribute("content", post.excerpt);
 
-      const clean = DOMPurify.sanitize(post.content || "");
+      // Articles saved before this fix contain non-breaking spaces; make them normal spaces so text wraps.
+      const clean = DOMPurify.sanitize((post.content || "").replace(/&nbsp;|\u00a0/g, " "));
       const draft = post.status !== "published";
       root.innerHTML = `
         ${draft ? `<div class="setup-warning">${t("article.draft")}</div>` : ""}

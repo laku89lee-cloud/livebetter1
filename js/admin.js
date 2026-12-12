@@ -225,7 +225,10 @@
     async function save(targetStatus) {
       const title = $("#f-title").value.trim();
       if (!title) return say("error", "Please enter a title first.");
-      const html = quill.getSemanticHTML ? quill.getSemanticHTML() : quill.root.innerHTML;
+      // The editor writes every space as a non-breaking space, which stops lines from
+      // wrapping. Turn them back into normal spaces before saving.
+      const html = (quill.getSemanticHTML ? quill.getSemanticHTML() : quill.root.innerHTML)
+        .replace(/&nbsp;|\u00a0/g, " ");
       const empty = quill.getText().trim().length === 0 && !html.includes("<img");
       if (targetStatus === "published" && empty) return say("error", "Please write some text before publishing.");
 
