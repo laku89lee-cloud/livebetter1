@@ -37,25 +37,25 @@ If you see a red error, copy the message and send it to me.
 
 **Important:** never paste the **service_role** / **secret** key anywhere in the website. The anon/public key is designed to be public; your data is protected by the security rules from Part 1.
 
-## Part 3 · Deploy the website (free)
+## Part 3 · Deploy the website (free), replacement
+Unzip blog-site.zip on your computer. Use the unzipped folder, not the zip itself. If you drop the zip, Vercel will ask which page is the homepage.
+1. Go to vercel.com and create a free account (Sign up). You can deploy without an account, but the site is deleted when a countdown ends unless you claim it, so sign up first.
+2. Open vercel.com/drop (also reachable from Add New → Project).
+3. Drag the unzipped blog-site folder onto the page.
+4. Choose your team (on a new account it's your personal one) and type a project name, for example my-blog. The name becomes your address, so pick it with care.
+5. Click Deploy. After a few seconds you get an address like https://my-blog.vercel.app. Open it and your site is live.
+(Optional) A custom domain such as yourbrand.com can be added in your project under Settings → Domains.
 
-1. Go to **app.netlify.com** and create a free account.
-2. Find **Add new site → Deploy manually** (drag and drop).
-3. Drag the whole `blog-site` folder into the box.
-4. After a few seconds you get an address like `https://something.netlify.app`. Open it. Your site is live.
-5. (Optional) In **Site configuration → Change site name** you can pick a nicer address. A custom domain such as `yourbrand.com` can be added under **Domain management**.
+6. Delete the old "Alternative: Cloudflare Pages" line, or keep it as a second option.
 
-Alternative: **Cloudflare Pages** (pages.cloudflare.com → Create → Upload assets) works the same way and is also free.
+7. Whenever you change a file (for example js/i18n.js), open your project in the Vercel dashboard and drag the folder onto it. This creates a new live version. Writing articles never needs this, because you do that in the admin area.
 
-**Whenever you change a file** (for example `js/i18n.js`), go to your Netlify site's **Deploys** tab and drag the folder in again. Writing articles never needs this. You do that in the admin area.
+## Part 4 · Tell Supabase your website address, replacement text
+1. In Supabase open Authentication → URL Configuration.
+2. Set Site URL to your Vercel address, for example https://my-blog.vercel.app.
+3. Under Redirect URLs add https://my-blog.vercel.app/**. Save.
 
-## Part 4 · Tell Supabase your website address
-
-1. In Supabase open **Authentication → URL Configuration**.
-2. Set **Site URL** to your website address (for example `https://something.netlify.app`).
-3. Under **Redirect URLs** add the same address followed by `/**`, e.g. `https://something.netlify.app/**`. Save.
-
-This makes the links in confirmation emails open your real site.
+4. Use the main project address that Vercel shows in your dashboard, not a long address with random letters. Those longer ones belong to individual deployments and change each time. If you add a custom domain later, add it here too.
 
 ## Part 5 · Make yourself the administrator
 
@@ -65,7 +65,7 @@ This makes the links in confirmation emails open your real site.
 
 ```sql
 insert into public.admins (user_id)
-select id from auth.users where email = 'YOUR-EMAIL@example.com';
+select id from auth.users where email = 'livebetter159@gmail.com';
 ```
 
 4. It should say **Success. 1 row affected**.

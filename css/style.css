@@ -2,39 +2,48 @@
    BLOG STYLES
    To re-colour the whole site, change the values in :root below.
    ===================================================================== */
+/* =====================================================================
+   COLOURS - change the look of the whole site here.
+   Light mode first, then dark mode just below.
+   Want a different main colour for buttons and links? Replace --accent
+   (and --accent-dark) with one of these pairs, in both blocks:
+     Warm terracotta   light: #a24b2f / #7f3822     dark: #f0a283 / #f7bfa7
+     Soft sage green   light: #4a6b4f / #365238     dark: #9ccaa1 / #bcdcc0
+   ===================================================================== */
 :root {
   color-scheme: light dark;
   --accent: #1e3a5f;          /* main brand colour (buttons, links) */
   --accent-dark: #142a45;
-  --accent-soft: #e8eef6;
-  --accent-soft-2: #d5e0ee;
+  --accent-soft: #f6e4d2;     /* soft peach: tags, highlights */
+  --accent-soft-2: #eed3b8;
   --on-accent: #ffffff;       /* text on top of the accent colour */
-  --ink: #1b1d21;             /* main text */
-  --muted: #5f6672;           /* secondary text */
-  --line: #e4e1da;            /* borders */
-  --bg: #fbfaf7;             /* page background */
-  --bg-header: rgba(251, 250, 247, .92);
-  --surface: #ffffff;         /* cards */
-  --surface-2: #faf9f6;       /* table headers, toolbars */
-  --input-bg: #ffffff;
-  --code-bg: #f0eee8;
+  --ink: #2c2420;             /* main text: warm dark brown */
+  --muted: #6c5d52;           /* secondary text */
+  --line: #e9d8c2;            /* borders: warm sand */
+  --bg: #fcf4e8;              /* page background: warm cream */
+  --bg-header: rgba(252, 244, 232, .92);
+  --surface: #fffaf2;         /* cards: soft warm white */
+  --surface-2: #f6ead9;       /* table headers, toolbars */
+  --input-bg: #fffdf8;
+  --code-bg: #f1e3cf;
   --danger: #b3261e;
   --danger-dark: #8e1d17;
-  --danger-bg: #fdecea;
-  --danger-line: #f5c6c2;
+  --danger-bg: #fcebe4;
+  --danger-line: #f1c4b8;
   --success: #1d6b3f;
-  --success-bg: #e8f5ed;
-  --success-line: #bfe0cb;
-  --info-line: #c9d7e8;
-  --warn-bg: #fff4d6;
-  --warn-line: #ecd48a;
-  --draft-bg: #fff1d6;
-  --draft-ink: #8a5a00;
-  --footer-bg: #14181f;
-  --footer-line: #2a303a;
-  /*--logo-chip: transparent;    light box behind the logo (used in dark mode) */
+  --success-bg: #e9f3e4;
+  --success-line: #c3dcb9;
+  --info-line: #e5cdb3;
+  --warn-bg: #fff0c9;
+  --warn-line: #ebd08a;
+  --draft-bg: #fff0c9;
+  --draft-ink: #85560a;
+  --footer-bg: #2e241e;       /* footer: warm dark brown, in both modes */
+  --footer-line: #45372d;
+  --footer-text: #dccdbd;
+  --footer-link: #f6ede2;
   --radius: 14px;
-  --shadow: 0 1px 2px rgba(20, 30, 50, .05), 0 8px 24px rgba(20, 30, 50, .06);
+  --shadow: 0 1px 2px rgba(80, 50, 20, .06), 0 8px 24px rgba(80, 50, 20, .08);
   --font-body: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --font-head: "Newsreader", Georgia, "Times New Roman", serif;
 }
@@ -45,33 +54,32 @@
   :root {
     --accent: #8db4ea;
     --accent-dark: #b3cdf2;
-    --accent-soft: #1b2a3f;
-    --accent-soft-2: #243752;
+    --accent-soft: #3b2d22;
+    --accent-soft-2: #4d3a2b;
     --on-accent: #0f1b2d;
-    --ink: #ecebe7;
-    --muted: #a3a9b4;
-    --line: #2d333d;
-    --bg: #0f1216;
-    --bg-header: rgba(15, 18, 22, .9);
-    --surface: #171b21;
-    --surface-2: #1c2128;
-    --input-bg: #11151a;
-    --code-bg: #232932;
+    --ink: #f3eadf;
+    --muted: #bcab9b;
+    --line: #3d3027;
+    --bg: #1d1814;            /* warm charcoal brown */
+    --bg-header: rgba(29, 24, 20, .9);
+    --surface: #27201b;
+    --surface-2: #2e2620;
+    --input-bg: #1a1511;
+    --code-bg: #33291f;
     --danger: #f2877f;
     --danger-dark: #f9a8a1;
-    --danger-bg: #3a1d1b;
-    --danger-line: #6b2f2b;
-    --success: #6fcf97;
-    --success-bg: #17301f;
-    --success-line: #2c5a3c;
-    --info-line: #2f4666;
-    --warn-bg: #3a3014;
-    --warn-line: #6b5a22;
-    --draft-bg: #3a3014;
+    --danger-bg: #3d221d;
+    --danger-line: #6e3b33;
+    --success: #7fd19d;
+    --success-bg: #1d3023;
+    --success-line: #33583e;
+    --info-line: #5a4331;
+    --warn-bg: #3b3015;
+    --warn-line: #6e5b24;
+    --draft-bg: #3b3015;
     --draft-ink: #f0c866;
-    --footer-bg: #0a0c0f;
-    --footer-line: #232932;
-    --logo-chip: transparent;
+    --footer-bg: #130f0c;
+    --footer-line: #2d241d;
     --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
   }
 }
@@ -114,7 +122,7 @@ code { background: var(--code-bg); padding: .1em .4em; border-radius: 4px; font-
 .site-header { position: sticky; top: 0; z-index: 50; background: var(--bg-header); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
 .header-inner { display: flex; align-items: center; justify-content: space-between; min-height: 72px; gap: 1rem; }
 .brand { display: inline-flex; align-items: center; text-decoration: none; }
-.brand-logo { height: 44px; width: auto; background: var(--logo-chip); border-radius: 10px; padding: 0; }
+.brand-logo { height: 44px; width: auto; }
 .footer-logo { height: 44px; width: auto; }
 .main-nav { display: flex; align-items: center; gap: 2rem; }
 .nav-links { display: flex; gap: 1.6rem; }
@@ -187,7 +195,7 @@ code { background: var(--code-bg); padding: .1em .4em; border-radius: 4px; font-
 .prose h3 { margin-top: 1.6em; }
 .prose img { border-radius: 10px; margin: 1.6rem auto; }
 .prose blockquote { margin: 1.6rem 0; padding: .2rem 0 .2rem 1.4rem; border-left: 3px solid var(--accent); font-family: var(--font-head); font-size: 1.3rem; font-style: italic; color: var(--muted); }
-.prose pre { background: #1b1d21; color: #f4f1ea; padding: 1rem 1.2rem; border-radius: 10px; overflow-x: auto; font-size: .9rem; }
+.prose pre { background: var(--footer-bg); color: var(--footer-link); padding: 1rem 1.2rem; border-radius: 10px; overflow-x: auto; font-size: .9rem; }
 .prose ul, .prose ol { padding-left: 1.4rem; }
 .prose a { word-break: break-word; }
 .back-link { display: inline-block; margin-bottom: 1.4rem; text-decoration: none; font-weight: 600; font-size: .9rem; }
@@ -221,20 +229,18 @@ code { background: var(--code-bg); padding: .1em .4em; border-radius: 4px; font-
 .value p { color: var(--muted); margin: 0; font-size: .95rem; }
 
 /* ---------- footer ---------- */
-.site-footer { background: var(--footer-bg); color: #c9ced6; margin-top: 4rem; padding-top: 3.5rem; }
-.site-footer a { color: #e6e9ee; text-decoration: none; }
+.site-footer { background: var(--footer-bg); color: var(--footer-text); margin-top: 4rem; padding-top: 3.5rem; }
+.site-footer a { color: var(--footer-link); text-decoration: none; }
 .site-footer a:hover { color: #fff; text-decoration: underline; }
 .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2.5rem; padding-bottom: 2.5rem; }
-.footer-grid h4 { color: #fff; font-family: var(--font-body); font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 1rem; }
+.footer-grid h4 { color: var(--footer-link); font-family: var(--font-body); font-size: .8rem; text-transform: uppercase; letter-spacing: .12em; margin-bottom: 1rem; }
 .footer-grid ul { list-style: none; padding: 0; margin: 0; }
 .footer-grid li { margin-bottom: .55rem; font-size: .95rem; }
 .footer-tagline { margin-top: 1rem; max-width: 22em; font-size: .95rem; }
 .footer-bottom { border-top: 1px solid var(--footer-line); padding: 1.3rem 0 2rem; font-size: .85rem; }
 @media (max-width: 700px) { .footer-grid { grid-template-columns: 1fr; gap: 2rem; } }
-/* The footer is always dark, so the logo sits on a small white box to stay readable.
-   (Delete this line if you provide a light logo with LOGO_DARK in js/config.js) 
-.site-footer .footer-logo { background: #fff; padding: .45rem .7rem; border-radius: 10px; }
-@media (prefers-color-scheme: dark) { .brand-logo { padding: .3rem .55rem; } }*/
+/* The logo is shown as it is, without a box, in the header and the footer.
+   The footer is always dark; if a dark logo ever becomes hard to read there, set LOGO_DARK in js/config.js. */
 .has-dark-logo .brand-logo, .has-dark-logo .footer-logo { background: transparent !important; padding: 0 !important; }
 
 /* ---------- admin ---------- */
