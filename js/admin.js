@@ -110,40 +110,18 @@
     }
   }
 
-  // Names shown on the language tabs of the editor
-  const LANG_NAMES = { en: "English", it: "Italiano", fr: "Français", es: "Español", de: "Deutsch" };
-  const ORIG = App.ORIGINAL_LANG;                       // the language you write in (English)
-  const LANGS = [ORIG, ...I18N.supported.filter((l) => l !== ORIG)];
-
-  // Normal spaces instead of the editor's non-breaking ones (see note in save)
-  const plain = (html) => (html || "").replace(/&nbsp;| /g, " ");
-  const hasText = (html) => /<img/i.test(html || "") || (html || "").replace(/<[^>]*>/g, "").replace(/&nbsp;|\s/g, "").length > 0;
-
   async function showEditor(id) {
     clearSay();
     document.getElementById("admin-tabs").hidden = true;
     document.getElementById("new-post-btn").hidden = true;
     view.innerHTML = '<div class="loading">Loading&hellip;</div>';
 
-    const [{ data: cats }, postRes, trRes] = await Promise.all([
+    const [{ data: cats }, postRes] = await Promise.all([
       db.from("categories").select("id,name").order("name"),
       id ? db.from("posts").select("*").eq("id", id).maybeSingle() : Promise.resolve({ data: null }),
-      id ? db.from("post_translations").select("lang,title,excerpt,content").eq("post_id", id) : Promise.resolve({ data: [] }),
     ]);
     const post = postRes.data || { title: "", excerpt: "", content: "", cover_image_url: "", category_id: null, status: "draft", slug: "" };
     if (id && !postRes.data) { leaveEditor(); return say("error", "Article not found."); }
-    const translationsError = trRes.error ? App.friendlyError(trRes.error) : "";
-
-    // The text of every language: { en: {title, excerpt, content}, it: {...}, ... }
-    const texts = {};
-    LANGS.forEach((l) => (texts[l] = { title: "", excerpt: "", content: "" }));
-    texts[ORIG] = { title: post.title || "", excerpt: post.excerpt || "", content: post.content || "" };
-    const savedLangs = [];
-    (trRes.data || []).forEach((t) => {
-      texts[t.lang] = { title: t.title || "", excerpt: t.excerpt || "", content: t.content || "" };
-      savedLangs.push(t.lang);
-    });
-    let curLang = ORIG;
 
     let cover = post.cover_image_url || "";
     const isPublished = post.status === "published";
@@ -152,9 +130,7 @@
       <button class="btn btn-small btn-ghost" id="back-btn" type="button">&larr; Back to articles</button>
       <div class="editor-grid" style="margin-top:1.2rem">
         <div>
-          <div class="tabs" id="lang-tabs" style="margin-bottom:1rem"></div>
-          <div id="lang-note" class="muted" style="font-size:.9rem;margin-bottom:1rem" hidden></div>
-          <input class="title-input" id="f-title" type="text" placeholder="Article title" maxlength="200">
+          <input class="title-input" id="f-title" type="text" placeholder="Article title" maxlength="200" value="${esc(post.title)}">
           <div id="editor-box"></div>
         </div>
         <aside>
@@ -167,7 +143,6 @@
                 ? '<button class="btn btn-ghost" id="btn-unpublish" type="button">Unpublish (back to draft)</button>'
                 : '<button class="btn btn-ghost" id="btn-publish" type="button">Publish now</button>'}
             </div>
-            <div class="hint" style="margin-top:.7rem">Saves the text in every language tab.</div>
           </div>
           <div class="panel">
             <h3>Category</h3>
@@ -190,15 +165,15 @@
           <div class="panel">
             <h3>Summary</h3>
             <div class="field" style="margin:0">
-              <textarea id="f-excerpt" maxlength="300" style="min-height:100px"></textarea>
-              <div class="hint">A short teaser shown on the blog page (max 300 characters). Follows the language tab.</div>
+              <textarea id="f-excerpt" maxlength="300" style="min-height:100px">${esc(post.excerpt || "")}</textarea>
+              <div class="hint">A short teaser shown on the blog page (max 300 characters).</div>
             </div>
           </div>
           <div class="panel">
             <h3>Web address</h3>
             <div class="field" style="margin:0">
               <input id="f-slug" type="text" maxlength="80" value="${esc(post.slug || "")}" placeholder="created-from-the-title">
-              <div class="hint">Leave empty to create it from the English title.</div>
+              <div class="hint">Leave empty to create it from the title.</div>
             </div>
           </div>
         </aside>
@@ -207,7 +182,7 @@
     // Rich-text editor
     quill = new Quill("#editor-box", {
       theme: "snow",
-      placeholder: "Write your article here...",
+      placeholder: "Write your article here (in English)...",
       modules: {
         toolbar: {
           container: [
@@ -230,101 +205,13 @@
         },
       },
     });
+    quill.clipboard.dangerouslyPasteHTML(post.content || "");
 
     const $ = (sel) => view.querySelector(sel);
     let currentId = id;
 
-    // ---------- language tabs ----------
-    const currentContent = () => plain(quill.getSemanticHTML ? quill.getSemanticHTML() : quill.root.innerHTML);
-
-    function stash() {                       // remember what is on screen for the current language
-      texts[curLang] = { title: $("#f-title").value.trim(), excerpt: $("#f-excerpt").value.trim(), content: currentContent() };
-      if (!hasText(texts[curLang].content)) texts[curLang].content = "";
-    }
-
-    function drawTabs() {
-      $("#lang-tabs").innerHTML = LANGS.map((l) => {
-        const done = l === ORIG || texts[l].title || hasText(texts[l].content);
-        const label = (LANG_NAMES[l] || l.toUpperCase()) + (l === ORIG ? " (original)" : "") + (l !== ORIG && done ? " ✓" : "");
-        return `<button type="button" data-lang="${l}" class="${l === curLang ? "active" : ""}">${esc(label)}</button>`;
-      }).join("");
-    }
-
-    function showLang(lang) {
-      curLang = lang;
-      const t = texts[lang], original = lang === ORIG;
-      $("#f-title").value = t.title;
-      $("#f-title").placeholder = original ? "Article title" : `Title in ${LANG_NAMES[lang] || lang} (English: ${texts[ORIG].title || "…"})`;
-      $("#f-excerpt").value = t.excerpt;
-      quill.clipboard.dangerouslyPasteHTML(t.content || "");
-      const note = $("#lang-note");
-      if (original) { note.hidden = true; note.innerHTML = ""; }
-      else {
-        const can = typeof Translator !== "undefined";
-        note.hidden = false;
-        note.innerHTML = `Visitors whose browser is set to <strong>${esc(LANG_NAMES[lang] || lang)}</strong> will read this version. If you leave it empty, they see the English article.
-          <div class="stack" style="grid-auto-flow:column;justify-content:start;margin-top:.6rem">
-            <button class="btn btn-small btn-ghost" type="button" id="btn-autotranslate">Translate automatically</button>
-            <button class="btn btn-small btn-ghost" type="button" id="btn-copy-en">Copy the English text here</button>
-          </div>
-          <div class="hint" id="auto-hint">${can ? "Uses your browser's free built-in translator. Always read the result before publishing." : "Automatic translation needs a recent desktop version of Google Chrome. Otherwise paste a translation here."}</div>`;
-        $("#btn-autotranslate").addEventListener("click", autoTranslate);
-        $("#btn-copy-en").addEventListener("click", () => {
-          if (hasText(currentContent()) && !confirm("Replace the text on this tab with the English text?")) return;
-          const en = texts[ORIG];
-          $("#f-title").value = en.title; $("#f-excerpt").value = en.excerpt; quill.clipboard.dangerouslyPasteHTML(en.content || "");
-        });
-      }
-      drawTabs();
-    }
-
-    $("#lang-tabs").addEventListener("click", (e) => {
-      const b = e.target.closest("button"); if (!b || b.dataset.lang === curLang) return;
-      stash(); showLang(b.dataset.lang);
-    });
-
-    // ---------- optional automatic translation (Chrome's built-in translator) ----------
-    async function translateHtml(translator, html) {
-      const doc = new DOMParser().parseFromString("<body>" + html + "</body>", "text/html");
-      const walker = document.createTreeWalker(doc.body, NodeFilter.SHOW_TEXT);
-      const nodes = []; while (walker.nextNode()) nodes.push(walker.currentNode);
-      for (const n of nodes) {
-        const raw = n.nodeValue, core = raw.trim();
-        if (!core) continue;
-        const lead = raw.slice(0, raw.indexOf(core)), trail = raw.slice(raw.indexOf(core) + core.length);
-        n.nodeValue = lead + (await translator.translate(core)) + trail;
-      }
-      return doc.body.innerHTML;
-    }
-
-    async function autoTranslate() {
-      if (typeof Translator === "undefined") return say("error", "Automatic translation needs a recent desktop version of Google Chrome. You can also paste a translation here.");
-      stash();
-      const src = texts[ORIG];
-      if (!src.title && !hasText(src.content)) return say("error", "Write the English article first.");
-      if ((texts[curLang].title || hasText(texts[curLang].content)) && !confirm("Replace the text on this tab with a new automatic translation?")) return;
-      const btn = $("#btn-autotranslate"); btn.disabled = true;
-      try {
-        const opts = { sourceLanguage: ORIG, targetLanguage: curLang };
-        if ((await Translator.availability(opts)) === "unavailable") throw new Error("Your browser cannot translate from English to " + (LANG_NAMES[curLang] || curLang) + ".");
-        say("info", "Translating… The first time, the browser downloads the language pack, which can take a minute.");
-        const translator = await Translator.create({ ...opts, monitor(m) {
-          m.addEventListener("downloadprogress", (e) => say("info", "Downloading the language pack: " + Math.round(e.loaded * 100) + "%"));
-        } });
-        const title = src.title ? await translator.translate(src.title) : "";
-        const excerpt = src.excerpt ? await translator.translate(src.excerpt) : "";
-        const content = hasText(src.content) ? await translateHtml(translator, src.content) : "";
-        texts[curLang] = { title, excerpt, content: plain(content) };
-        showLang(curLang);
-        say("success", "Translated. Please read it through before publishing: automatic translations can contain mistakes.");
-      } catch (err) {
-        say("error", "Automatic translation did not work: " + (err && err.message ? err.message : err));
-      }
-      const again = $("#btn-autotranslate"); if (again) again.disabled = false;
-    }
-
-    // ---------- cover image ----------
     $("#back-btn").addEventListener("click", () => { if (confirm("Leave without saving the latest changes?")) leaveEditor(); });
+
     $("#btn-cover").addEventListener("click", async () => {
       const url = await uploadImage(await pickFile());
       if (!url) return;
@@ -335,34 +222,25 @@
       cover = ""; $("#cover-preview").hidden = true; $("#btn-cover").textContent = "Upload image"; $("#btn-cover-remove").hidden = true;
     });
 
-    // ---------- saving ----------
     async function save(targetStatus) {
-      stash();
-      const en = texts[ORIG];
-      if (!en.title) { if (curLang !== ORIG) { showLang(ORIG); } return say("error", "Please enter the English title first."); }
-      if (targetStatus === "published" && !hasText(en.content)) return say("error", "Please write the English text before publishing.");
-
-      // Each translation needs a title and a text (or both left empty)
-      const filled = LANGS.filter((l) => l !== ORIG && (texts[l].title || hasText(texts[l].content)));
-      for (const l of filled) {
-        if (!texts[l].title || !hasText(texts[l].content)) {
-          showLang(l);
-          return say("error", `The ${LANG_NAMES[l] || l} version needs both a title and a text. Fill in both, or clear it to skip this language.`);
-        }
-      }
-      if (translationsError && (filled.length || savedLangs.length)) {
-        return say("error", "Translations are not set up in your database yet. Run the script supabase/add-translations.sql once (see the setup guide). Error: " + translationsError);
-      }
+      const title = $("#f-title").value.trim();
+      if (!title) return say("error", "Please enter a title first.");
+      // The editor writes every space as a non-breaking space, which stops lines from
+      // wrapping. Turn them back into normal spaces before saving.
+      const html = (quill.getSemanticHTML ? quill.getSemanticHTML() : quill.root.innerHTML)
+        .replace(/&nbsp;| /g, " ");
+      const empty = quill.getText().trim().length === 0 && !html.includes("<img");
+      if (targetStatus === "published" && empty) return say("error", "Please write some text before publishing.");
 
       const buttons = view.querySelectorAll("button");
       buttons.forEach((b) => (b.disabled = true));
-      const slug = await uniqueSlug(App.slugify($("#f-slug").value.trim() || en.title), currentId);
+      const slug = await uniqueSlug(App.slugify($("#f-slug").value.trim() || title), currentId);
       const wasPublished = post.status === "published";
 
       const record = {
-        title: en.title, slug,
-        excerpt: en.excerpt || null,
-        content: en.content,
+        title, slug,
+        excerpt: $("#f-excerpt").value.trim() || null,
+        content: html,
         cover_image_url: cover || null,
         category_id: $("#f-category").value || null,
         status: targetStatus,
@@ -373,21 +251,8 @@
       const res = currentId
         ? await db.from("posts").update(record).eq("id", currentId).select().single()
         : await db.from("posts").insert(record).select().single();
-      if (res.error) { buttons.forEach((b) => (b.disabled = false)); return say("error", App.friendlyError(res.error)); }
-      currentId = res.data.id;
-
-      // Translations: add or update the filled ones, remove the ones that were cleared
-      if (!translationsError) {
-        const rows = filled.map((l) => ({ post_id: currentId, lang: l, title: texts[l].title, excerpt: texts[l].excerpt || null, content: texts[l].content, updated_at: new Date().toISOString() }));
-        const removed = savedLangs.filter((l) => !filled.includes(l));
-        let trErr = null;
-        if (rows.length) trErr = (await db.from("post_translations").upsert(rows, { onConflict: "post_id,lang" })).error;
-        if (!trErr && removed.length) trErr = (await db.from("post_translations").delete().eq("post_id", currentId).in("lang", removed)).error;
-        if (trErr) {
-          buttons.forEach((b) => (b.disabled = false));
-          return say("error", "The English article was saved, but the translations were not: " + App.friendlyError(trErr));
-        }
-      }
+      buttons.forEach((b) => (b.disabled = false));
+      if (res.error) return say("error", App.friendlyError(res.error));
 
       leaveEditor();
       say("success", targetStatus === "published"
@@ -398,9 +263,6 @@
     $("#btn-save-draft").addEventListener("click", () => save(isPublished ? "published" : "draft"));
     const pub = $("#btn-publish"); if (pub) pub.addEventListener("click", () => save("published"));
     const unpub = $("#btn-unpublish"); if (unpub) unpub.addEventListener("click", () => save("draft"));
-
-    showLang(ORIG);
-    if (translationsError) say("error", "Translations are not set up in your database yet. Run the script supabase/add-translations.sql once (see the setup guide). You can still write and publish the English article.");
     window.scrollTo({ top: 0 });
   }
 
