@@ -83,20 +83,16 @@ Other admin tabs: **Categories** (add, rename, delete), **Newsletter subscribers
  
 ---
  
-## Part 7 · Translate your articles (one-time database step, then per article)
+## Part 7 · How article translation works (nothing to set up)
  
-The site texts (menus, buttons, forms) translate themselves. Your articles are written by you, so each language needs its own version of the title, summary and text. A visitor sees the version in their browser's language; if you have not added one, they see the English original.
+You write each article once, in English. The menus, buttons and forms of the site already show themselves in the visitor's browser language (English, French, Italian, Spanish, German).
  
-**One-time step (existing project).** In Supabase open **SQL Editor → New query**, paste the whole content of `supabase/add-translations.sql`, and click **Run**. It should say **Success**. (New projects created from `schema.sql` already have it.) Until you do this, the admin editor shows a reminder, and everything else still works.
+For the article text itself the site relies on the translator built into the visitor's browser, which handles many more languages (Uzbek, for example) than we could ever write by hand. The article page is marked as English, so when the visitor's browser language is different, the browser offers **"Translate this page?"** and translates it on a click.
  
-**For each article:**
-1. In **Admin**, open (or create) the article and write the English version first.
-2. Click a language tab above the title (**Français, Italiano, Español, Deutsch**). The title, summary and text boxes switch to that language.
-3. Either paste the translation, or click **Translate automatically**. Automatic translation uses the free translator built into recent desktop **Google Chrome**. The first time, Chrome downloads a language pack (a minute or so). Always read the result before publishing, because automatic translations can contain mistakes. You can also ask Claude to translate the article and paste the result.
-4. Languages marked with a tick have a version. Leave a tab empty to show the English article to those visitors. A half-filled tab (title without text, or the reverse) is refused until you complete or clear it.
-5. Click **Publish now** or **Save changes**. This saves every language at once. The image, category and web address are shared by all languages.
- 
-Categories (for example "Guides") keep the name you gave them in every language.
+Good to know:
+- It is the visitor's browser that offers this, so how it looks depends on their browser and settings. Chrome and Edge do it for most languages, Safari offers it for the languages it supports, and Firefox has its own translation feature. If a visitor does not see the offer, the translate option is in the browser's address-bar or menu.
+- Automatic translations can contain small mistakes. That is normal.
+- Category names (for example "Guides") are shown as you wrote them.
  
 ---
  
@@ -124,11 +120,10 @@ Categories (for example "Guides") keep the name you gave them in every language.
 | `js/app.js` | Shared code: header, footer, Supabase connection |
 | `css/style.css` | All design; light colours at the top, dark colours just below |
 | `supabase/schema.sql` | The complete database definition |
-| `supabase/add-translations.sql` | One-time script that adds article translations to an existing database |
  
-To expand later (comments, payments, translations), add new tables in Supabase and new pages that follow the same pattern. Nothing needs to be rebuilt.
+To expand later (comments, payments), add new tables in Supabase and new pages that follow the same pattern. Nothing needs to be rebuilt.
  
-**Languages.** The site shows itself in the language of the visitor's browser: English, French, Italian, Spanish or German. Any other language falls back to English. The texts live in `js/i18n.js`, one block per language, so you can correct any wording there. To add a language, copy the whole `en` block, rename it (e.g. `pt`), translate the texts and add it to the `LOCALES` line at the top. Your own articles, categories and image captions are shown exactly as you wrote them, in one language. The admin area stays in English.
+**Languages.** The site shows itself in the language of the visitor's browser: English, French, Italian, Spanish or German. Any other language falls back to English. The texts live in `js/i18n.js`, one block per language, so you can correct any wording there. To add a language, copy the whole `en` block, rename it (e.g. `pt`), translate the texts and add it to the `LOCALES` line at the top. Your own articles are written in English and translated by the visitor's browser (see Part 7); categories and image captions are shown exactly as you wrote them. The admin area stays in English.
  
 **Width of the article page.** Title, summary, image and text share one column: 80% of the page on computers (never wider than 1200px, so lines stay comfortable to read) and the full width on phones. To change it, edit the line starting `:root { --article-width:` in `css/style.css`.
  

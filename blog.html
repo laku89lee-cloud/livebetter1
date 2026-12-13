@@ -49,8 +49,7 @@
         if (reset) { page = 0; loaded = 0; list.innerHTML = `<div class="loading">${App.esc(t("list.loading"))}</div>`; }
         more.hidden = true;
         let q = db.from("posts").select(App.POST_FIELDS, { count: "exact" })
-          .eq("status", "published").eq("post_translations.lang", I18N.lang)
-          .order("published_at", { ascending: false })
+          .eq("status", "published").order("published_at", { ascending: false })
           .range(page * size, page * size + size - 1);
         if (category) q = q.eq("category_id", category);
         const { data, count, error } = await q;

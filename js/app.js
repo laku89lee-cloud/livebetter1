@@ -53,29 +53,11 @@
     return m;
   }
 
-  // ---------- article translations ----------
-  // Articles are written in this language; other languages come from the
-  // post_translations table (added in the admin editor).
-  const ORIGINAL_LANG = "en";
-
-  // Returns the article in the visitor's language when a translation exists,
-  // otherwise the original. `translated` tells which one it is.
-  function localize(post) {
-    const tr = (post.post_translations || []).find((t) => t.lang === I18N.lang);
-    if (I18N.lang === ORIGINAL_LANG || !tr) return { ...post, translated: false };
-    return { ...post, title: tr.title, excerpt: tr.excerpt, content: tr.content != null ? tr.content : post.content, translated: true };
-  }
-
-  // lang="en" on text that is still in the original language lets browsers
-  // offer their own "translate" feature for it.
-  function langAttr(post) {
-    return !post.translated && I18N.lang !== ORIGINAL_LANG ? ` lang="${ORIGINAL_LANG}"` : "";
-  }
-
   // HTML for one article card (used on Home and Blog pages)
-  function postCard(raw) {
-    const post = localize(raw);
-    const la = langAttr(post);
+  function postCard(post) {
+    // Articles are written in English: mark them as such inside pages shown in another language,
+    // so browsers can offer to translate them.
+    const la = I18N.lang !== "en" ? ' lang="en"' : "";
     const cat = post.categories ? `<span class="tag">${esc(post.categories.name)}</span>` : "";
     const img = post.cover_image_url
       ? `<img src="${esc(post.cover_image_url)}" alt="" loading="lazy">`
@@ -92,9 +74,7 @@
       </article>`;
   }
 
-  // The translations are filtered to the visitor's language with
-  // .eq("post_translations.lang", I18N.lang) in each query.
-  const POST_FIELDS = "id,title,slug,excerpt,cover_image_url,published_at,categories(name,slug),post_translations(lang,title,excerpt)";
+  const POST_FIELDS = "id,title,slug,excerpt,cover_image_url,published_at,categories(name,slug)";
 
   // ---------- auth helpers ----------
   async function getSession() {
@@ -228,6 +208,9 @@
 
   async function init() {
     if (S.LOGO_DARK) document.body.classList.add("has-dark-logo");
+    // Menu and footer always carry the visitor's language, even on the article page
+    // (whose page language is English so that browsers can offer to translate it).
+    ["site-header", "site-footer"].forEach((id) => { const el = document.getElementById(id); if (el) el.lang = I18N.lang; });
     renderFooter();
     renderHeader(null, false);
     I18N.apply(document);
@@ -245,6 +228,6 @@
 
   window.App = {
     init, db, esc, slugify, formatDate, notice, friendlyError,
-    postCard, localize, langAttr, ORIGINAL_LANG, POST_FIELDS, getSession, checkAdmin, config: S,
+    postCard, POST_FIELDS, getSession, checkAdmin, config: S,
   };
 })();

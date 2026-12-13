@@ -38,11 +38,13 @@
       // Visitors only ever receive published articles (enforced by the database).
       // The admin can also open drafts to preview them.
       const { data: raw, error } = await db.from("posts")
-        .select("*, categories(name,slug), post_translations(lang,title,excerpt,content)")
-        .eq("slug", slug).eq("post_translations.lang", I18N.lang).maybeSingle();
+        .select("*, categories(name,slug)")
+        .eq("slug", slug).maybeSingle();
       if (error || !raw) return notFound();
-      const post = App.localize(raw);   // the visitor's language when a translation exists
-      const la = App.langAttr(post);    // lang="en" when it is still the original text
+      const post = raw;
+      // The article is written in English. Telling the browser so (the page language is English,
+      // while the menu and footer keep the visitor's language) lets it offer "Translate this page?".
+      document.documentElement.lang = "en";
 
       document.title = post.title + " | " + App.config.NAME;
       const desc = document.querySelector('meta[name="description"]');
@@ -52,8 +54,8 @@
       const clean = DOMPurify.sanitize((post.content || "").replace(/&nbsp;|\u00a0/g, " "));
       const draft = post.status !== "published";
       root.innerHTML = `
-        ${draft ? `<div class="setup-warning">${t("article.draft")}</div>` : ""}
-        <header class="article-header article-width"${la}>
+        ${draft ? `<div class="setup-warning" lang="${I18N.lang}">${t("article.draft")}</div>` : ""}
+        <header class="article-header article-width">
           <a class="back-link" href="blog.html">${App.esc(t("article.back"))}</a>
           <div class="meta">
             ${post.categories ? `<span class="tag">${App.esc(post.categories.name)}</span>` : ""}
@@ -63,7 +65,7 @@
           ${post.excerpt ? `<p class="lead">${App.esc(post.excerpt)}</p>` : ""}
         </header>
         ${post.cover_image_url ? `<div class="article-cover"><img src="${App.esc(post.cover_image_url)}" alt=""></div>` : ""}
-        <article class="article-width prose"${la}>${clean}</article>`;
+        <article class="article-width prose">${clean}</article>`;
       // Make links inside articles open safely
       root.querySelectorAll(".prose a[href^='http']").forEach(a => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
     })();
