@@ -37,9 +37,12 @@
 
       // Visitors only ever receive published articles (enforced by the database).
       // The admin can also open drafts to preview them.
-      const { data: post, error } = await db.from("posts")
-        .select("*, categories(name,slug)").eq("slug", slug).maybeSingle();
-      if (error || !post) return notFound();
+      const { data: raw, error } = await db.from("posts")
+        .select("*, categories(name,slug), post_translations(lang,title,excerpt,content)")
+        .eq("slug", slug).eq("post_translations.lang", I18N.lang).maybeSingle();
+      if (error || !raw) return notFound();
+      const post = App.localize(raw);   // the visitor's language when a translation exists
+      const la = App.langAttr(post);    // lang="en" when it is still the original text
 
       document.title = post.title + " | " + App.config.NAME;
       const desc = document.querySelector('meta[name="description"]');
@@ -50,7 +53,7 @@
       const draft = post.status !== "published";
       root.innerHTML = `
         ${draft ? `<div class="setup-warning">${t("article.draft")}</div>` : ""}
-        <header class="article-header narrow">
+        <header class="article-header article-width"${la}>
           <a class="back-link" href="blog.html">${App.esc(t("article.back"))}</a>
           <div class="meta">
             ${post.categories ? `<span class="tag">${App.esc(post.categories.name)}</span>` : ""}
@@ -60,7 +63,7 @@
           ${post.excerpt ? `<p class="lead">${App.esc(post.excerpt)}</p>` : ""}
         </header>
         ${post.cover_image_url ? `<div class="article-cover"><img src="${App.esc(post.cover_image_url)}" alt=""></div>` : ""}
-        <article class="narrow prose">${clean}</article>`;
+        <article class="article-width prose"${la}>${clean}</article>`;
       // Make links inside articles open safely
       root.querySelectorAll(".prose a[href^='http']").forEach(a => { a.target = "_blank"; a.rel = "noopener noreferrer"; });
     })();

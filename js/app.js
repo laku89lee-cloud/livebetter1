@@ -53,8 +53,29 @@
     return m;
   }
 
+  // ---------- article translations ----------
+  // Articles are written in this language; other languages come from the
+  // post_translations table (added in the admin editor).
+  const ORIGINAL_LANG = "en";
+
+  // Returns the article in the visitor's language when a translation exists,
+  // otherwise the original. `translated` tells which one it is.
+  function localize(post) {
+    const tr = (post.post_translations || []).find((t) => t.lang === I18N.lang);
+    if (I18N.lang === ORIGINAL_LANG || !tr) return { ...post, translated: false };
+    return { ...post, title: tr.title, excerpt: tr.excerpt, content: tr.content != null ? tr.content : post.content, translated: true };
+  }
+
+  // lang="en" on text that is still in the original language lets browsers
+  // offer their own "translate" feature for it.
+  function langAttr(post) {
+    return !post.translated && I18N.lang !== ORIGINAL_LANG ? ` lang="${ORIGINAL_LANG}"` : "";
+  }
+
   // HTML for one article card (used on Home and Blog pages)
-  function postCard(post) {
+  function postCard(raw) {
+    const post = localize(raw);
+    const la = langAttr(post);
     const cat = post.categories ? `<span class="tag">${esc(post.categories.name)}</span>` : "";
     const img = post.cover_image_url
       ? `<img src="${esc(post.cover_image_url)}" alt="" loading="lazy">`
@@ -64,14 +85,16 @@
         <a class="card-media" href="article.html?slug=${encodeURIComponent(post.slug)}" tabindex="-1" aria-hidden="true">${img}</a>
         <div class="card-body">
           <div class="meta">${cat}<time datetime="${esc(post.published_at)}">${formatDate(post.published_at)}</time></div>
-          <h3><a href="article.html?slug=${encodeURIComponent(post.slug)}">${esc(post.title)}</a></h3>
-          <p>${esc(post.excerpt || "")}</p>
+          <h3${la}><a href="article.html?slug=${encodeURIComponent(post.slug)}">${esc(post.title)}</a></h3>
+          <p${la}>${esc(post.excerpt || "")}</p>
           <a class="read-more" href="article.html?slug=${encodeURIComponent(post.slug)}">${esc(I18N.t("common.readMore"))}</a>
         </div>
       </article>`;
   }
 
-  const POST_FIELDS = "id,title,slug,excerpt,cover_image_url,published_at,categories(name,slug)";
+  // The translations are filtered to the visitor's language with
+  // .eq("post_translations.lang", I18N.lang) in each query.
+  const POST_FIELDS = "id,title,slug,excerpt,cover_image_url,published_at,categories(name,slug),post_translations(lang,title,excerpt)";
 
   // ---------- auth helpers ----------
   async function getSession() {
@@ -222,6 +245,6 @@
 
   window.App = {
     init, db, esc, slugify, formatDate, notice, friendlyError,
-    postCard, POST_FIELDS, getSession, checkAdmin, config: S,
+    postCard, localize, langAttr, ORIGINAL_LANG, POST_FIELDS, getSession, checkAdmin, config: S,
   };
 })();

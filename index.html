@@ -61,7 +61,8 @@
       if (session) document.getElementById("join-cta").hidden = true;
       if (!configured) { box.innerHTML = `<div class="empty">${App.esc(t("list.notConnected"))}</div>`; return; }
       const { data, error } = await db.from("posts").select(App.POST_FIELDS)
-        .eq("status", "published").order("published_at", { ascending: false }).limit(3);
+        .eq("status", "published").eq("post_translations.lang", I18N.lang)
+        .order("published_at", { ascending: false }).limit(3);
       if (error) { box.innerHTML = `<div class="empty">${App.esc(t("list.error"))}</div>`; return; }
       box.innerHTML = data.length ? data.map(App.postCard).join("") : `<div class="empty">${App.esc(t("list.none"))}</div>`;
     })();
