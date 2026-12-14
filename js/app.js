@@ -55,9 +55,6 @@
 
   // HTML for one article card (used on Home and Blog pages)
   function postCard(post) {
-    // Articles are written in English: mark them as such inside pages shown in another language,
-    // so browsers can offer to translate them.
-    const la = I18N.lang !== "en" ? ' lang="en"' : "";
     const cat = post.categories ? `<span class="tag">${esc(post.categories.name)}</span>` : "";
     const img = post.cover_image_url
       ? `<img src="${esc(post.cover_image_url)}" alt="" loading="lazy">`
@@ -67,8 +64,8 @@
         <a class="card-media" href="article.html?slug=${encodeURIComponent(post.slug)}" tabindex="-1" aria-hidden="true">${img}</a>
         <div class="card-body">
           <div class="meta">${cat}<time datetime="${esc(post.published_at)}">${formatDate(post.published_at)}</time></div>
-          <h3${la}><a href="article.html?slug=${encodeURIComponent(post.slug)}">${esc(post.title)}</a></h3>
-          <p${la}>${esc(post.excerpt || "")}</p>
+          <h3><a href="article.html?slug=${encodeURIComponent(post.slug)}">${esc(post.title)}</a></h3>
+          <p>${esc(post.excerpt || "")}</p>
           <a class="read-more" href="article.html?slug=${encodeURIComponent(post.slug)}">${esc(I18N.t("common.readMore"))}</a>
         </div>
       </article>`;
@@ -206,42 +203,37 @@
     if (d && b.dataset.desc) d.setAttribute("content", I18N.t(b.dataset.desc));
   }
 
-  // Article page only: offer to translate the article for visitors whose browser is not English.
-  //  - "No"  -> the whole site is shown in English from now on.
-  //  - "Yes" -> the whole site uses the visitor's language, and the article is shown through
-  //             Google's free page translator (works for any language, in any browser).
+  // Top-of-page question for visitors whose browser is not English (every public page):
+  //  - "Yes" -> the page is shown through Google's free page translator, which translates every
+  //             word on it (menus, buttons, articles) into the visitor's language.
+  //  - "No"  -> the page stays in English and the answer is remembered in that browser.
   // Translation needs the real https address of the site, so it does nothing while testing locally.
   function translatePrompt() {
     const inTranslator = /\.translate\.goog$/.test(location.hostname);
-    if (inTranslator || I18N.browserLang === "en" || location.protocol !== "https:") return;
-    const go = () => {
+    if (inTranslator || I18N.browserLang === "en" || I18N.choice === "no" || location.protocol !== "https:") return;
+    const a = I18N.ask();
+    const bar = document.createElement("div");
+    bar.className = "translate-ask";
+    bar.setAttribute("role", "dialog");
+    bar.setAttribute("lang", a.lang);
+    bar.innerHTML = `<p>${esc(a.text)}</p><div><button class="btn btn-small" id="tr-yes" type="button">${esc(a.yes)}</button> <button class="btn btn-small btn-ghost" id="tr-no" type="button">${esc(a.no)}</button></div>`;
+    document.body.prepend(bar);
+    bar.querySelector("#tr-yes").addEventListener("click", () => {
       const host = location.hostname.replace(/-/g, "--").replace(/\./g, "-") + ".translate.goog";
       const q = new URLSearchParams(location.search);
       q.set("_x_tr_sl", "en"); q.set("_x_tr_tl", I18N.browserLang); q.set("_x_tr_hl", I18N.browserLang);
-      location.replace("https://" + host + location.pathname + "?" + q.toString());
-    };
-    if (I18N.choice === "yes") return go();
-    if (I18N.choice === "no") return;
-    const a = I18N.ask();
-    const box = document.createElement("div");
-    box.className = "translate-ask";
-    box.setAttribute("role", "dialog");
-    box.setAttribute("lang", I18N.lang);
-    box.innerHTML = `<p>${esc(a.text)}</p><div><button class="btn btn-small" id="tr-yes" type="button">${esc(a.yes)}</button> <button class="btn btn-small btn-ghost" id="tr-no" type="button">${esc(a.no)}</button></div>`;
-    document.body.appendChild(box);
-    box.querySelector("#tr-yes").addEventListener("click", () => { I18N.setChoice("yes"); go(); });
-    box.querySelector("#tr-no").addEventListener("click", () => { I18N.setChoice("no"); location.reload(); });
+      location.assign("https://" + host + location.pathname + "?" + q.toString());
+    });
+    bar.querySelector("#tr-no").addEventListener("click", () => { I18N.setChoice("no"); bar.remove(); });
   }
 
   async function init() {
     if (S.LOGO_DARK) document.body.classList.add("has-dark-logo");
-    // Menu and footer always carry the visitor's language, even on the article page
-    // (whose page language is English so that browsers can offer to translate it).
-    ["site-header", "site-footer"].forEach((id) => { const el = document.getElementById(id); if (el) el.lang = I18N.lang; });
     renderFooter();
     renderHeader(null, false);
     I18N.apply(document);
     applyPageMeta();
+    if (!/admin/.test(location.pathname)) translatePrompt();
     if (!configured) {
       showSetupWarning();
       return { db: null, session: null, admin: false, configured: false };
@@ -255,6 +247,6 @@
 
   window.App = {
     init, db, esc, slugify, formatDate, notice, friendlyError,
-    postCard, translatePrompt, POST_FIELDS, getSession, checkAdmin, config: S,
+    postCard, POST_FIELDS, getSession, checkAdmin, config: S,
   };
 })();

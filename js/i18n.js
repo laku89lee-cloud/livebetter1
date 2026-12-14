@@ -1,15 +1,11 @@
 // =====================================================================
-//  LANGUAGES
-//  The site shows itself in the language of the visitor's browser.
-//  If that language is not listed here, English is used.
-//
-//  To change a text: edit the line for the language you want.
-//  To add a language: copy the whole "en" block, rename it (for example
-//  "pt"), translate the texts, and add it to LOCALES below.
-//  (Articles you write in the admin area are shown exactly as you wrote them.)
+//  TEXTS
+//  The whole site is written in English. Visitors whose browser is in
+//  another language are asked at the top of every page whether they want
+//  the page translated (see translatePrompt in app.js).
+//  To change a wording, edit the line for it below.
 // =====================================================================
 (function () {
-  const LOCALES = { en: "en-GB", fr: "fr-FR", it: "it-IT", es: "es-ES", de: "de-DE" };
 
   const DICT = {
     // ------------------------------------------------------------ English
@@ -81,320 +77,19 @@
       "err.weak": "This password is too weak. Please choose a longer one.",
     },
 
-    // ------------------------------------------------------------ Français
-    fr: {
-      "nav.home": "Accueil", "nav.blog": "Blog", "nav.about": "À propos", "nav.contact": "Contact",
-      "nav.login": "Se connecter", "nav.signup": "S'inscrire", "nav.account": "Mon compte", "nav.admin": "Admin",
-      "nav.logout": "Se déconnecter", "nav.menu": "Menu", "nav.homeAria": "{name} - accueil",
-      "footer.explore": "Explorer", "footer.account": "Votre compte", "footer.newsletter": "Paramètres de la newsletter",
-      "footer.rights": "© {year} {name}. Tous droits réservés.", "footer.tagline": "Des articles réfléchis, écrits avec soin.",
-      "setup.warning": "<strong>Presque terminé :</strong> le site n'est pas encore connecté à Supabase. Ouvrez <code>js/config.js</code> et collez l'URL de votre projet et la clé anon (voir le guide d'installation).",
-      "common.readMore": "Lire l'article →", "common.notConnected": "Le site n'est pas encore connecté à Supabase.",
-      "home.desc": "Un blog moderne avec des articles réfléchis.",
-      "home.eyebrow": "Bienvenue", "home.h1": "Des idées qui méritent d'être lues, partagées avec soin.",
-      "home.lead": "Analyses, guides et récits écrits pour être utiles et agréables à lire. Découvrez les derniers articles, tous en accès libre.",
-      "home.read": "Lire le blog", "home.about": "À propos", "home.latestEyebrow": "Fraîchement publié",
-      "home.latestTitle": "Derniers articles", "home.viewAll": "Voir tous les articles →", "home.ctaEyebrow": "Restons en contact",
-      "home.ctaTitle": "Créez votre compte gratuit",
-      "home.ctaLead": "Rejoignez la communauté et, si vous le souhaitez, abonnez-vous à la newsletter pour découvrir les nouveaux articles en premier.",
-      "home.ctaBtn": "S'inscrire",
-      "list.loading": "Chargement des articles…", "list.none": "Aucun article pour le moment. Revenez bientôt !",
-      "list.noneHere": "Aucun article ici pour le moment. Revenez bientôt !",
-      "list.error": "Désolé, les articles n'ont pas pu être chargés pour le moment.",
-      "list.notConnected": "Les articles apparaîtront ici dès que le site sera connecté à Supabase.",
-      "blog.title": "Blog", "blog.desc": "Lisez tous les articles publiés.", "blog.eyebrow": "Blog", "blog.h1": "Tous les articles",
-      "blog.lead": "En accès libre, sans compte nécessaire.", "blog.all": "Tous", "blog.filter": "Filtrer par catégorie",
-      "blog.more": "Charger plus d'articles",
-      "article.title": "Article", "article.back": "← Tous les articles", "article.loading": "Chargement de l'article…",
-      "article.nfTitle": "Article introuvable", "article.nfText": "Cet article n'existe pas ou n'est plus disponible.",
-      "article.nfBtn": "Retour au blog",
-      "article.draft": "<strong>Aperçu du brouillon.</strong> Vous seul pouvez voir cet article. Il n'est pas encore publié.",
-      "about.title": "À propos", "about.desc": "En savoir plus sur nous et sur nos sujets.", "about.eyebrow": "À propos",
-      "about.h1": "L'histoire du blog", "about.lead": "Dites à vos visiteurs qui vous êtes, de quoi vous parlez et pourquoi c'est important.",
-      "about.p1": "C'est ici que vous vous présentez, vous ou votre marque. Expliquez ce qui vous a donné envie d'écrire, à qui s'adresse le blog et ce que les lecteurs peuvent y trouver.",
-      "about.p2": "Pour modifier ce texte, ouvrez js/i18n.js et changez les lignes commençant par about. dans chaque langue.",
-      "about.valuesTitle": "Nos valeurs",
-      "about.v1t": "Clarté", "about.v1d": "Des articles faciles à suivre, qui respectent votre temps.",
-      "about.v2t": "Qualité", "about.v2d": "Des textes documentés et soignés, jamais bâclés.",
-      "about.v3t": "Ouverture", "about.v3d": "Chaque article est en accès libre pour tout le monde.",
-      "contact.title": "Contact", "contact.desc": "Contactez-nous.", "contact.eyebrow": "Contact", "contact.h1": "Contactez-nous",
-      "contact.lead": "Une question, une idée, un avis ? Envoyez-nous un message, nous vous répondrons dès que possible.",
-      "contact.mail": "Vous préférez l'e-mail ? Écrivez à", "contact.name": "Votre nom", "contact.email": "Votre e-mail",
-      "contact.message": "Message", "contact.send": "Envoyer le message", "contact.errFill": "Veuillez remplir tous les champs.",
-      "contact.errEmail": "Veuillez saisir une adresse e-mail valide.", "contact.errSend": "Désolé, votre message n'a pas pu être envoyé.",
-      "contact.ok": "Merci ! Votre message a bien été envoyé.", "contact.honey": "Laisser vide",
-      "signup.title": "Inscription", "signup.desc": "Créez votre compte gratuit.", "signup.h1": "Créez votre compte",
-      "signup.sub": "C'est gratuit et ça ne prend qu'une minute.", "signup.username": "Nom d'utilisateur",
-      "signup.usernameHint": "3 à 30 caractères : lettres, chiffres et tirets bas.", "signup.email": "E-mail",
-      "signup.password": "Mot de passe", "signup.passwordHint": "8 caractères minimum.",
-      "signup.newsletter": "Oui, je souhaite recevoir la newsletter (facultatif). Vous pouvez vous désabonner à tout moment depuis votre compte.",
-      "signup.submit": "Créer le compte", "signup.have": "Vous avez déjà un compte ?", "signup.haveLink": "Se connecter",
-      "signup.errUsername": "Le nom d'utilisateur doit comporter 3 à 30 caractères : lettres, chiffres et tirets bas uniquement.",
-      "signup.errPassword": "Votre mot de passe doit comporter au moins 8 caractères.", "signup.creating": "Création de votre compte...",
-      "signup.taken": "Ce nom d'utilisateur est déjà pris. Veuillez en choisir un autre.",
-      "signup.confirm": "Presque terminé ! Nous avons envoyé un lien de confirmation à {email}. Cliquez dessus pour activer votre compte, puis connectez-vous.",
-      "login.title": "Connexion", "login.desc": "Connectez-vous à votre compte.", "login.h1": "Bon retour",
-      "login.sub": "Connectez-vous pour gérer votre compte.", "login.submit": "Se connecter", "login.new": "Nouveau ici ?",
-      "login.create": "Créer un compte", "login.loggingIn": "Connexion...",
-      "login.errInvalid": "E-mail ou mot de passe incorrect.",
-      "login.errConfirm": "Veuillez d'abord confirmer votre e-mail. Consultez votre boîte de réception pour trouver le lien de confirmation.",
-      "account.title": "Mon compte", "account.desc": "Gérez votre compte et votre newsletter.", "account.h1": "Mon compte",
-      "account.username": "Nom d'utilisateur", "account.email": "E-mail", "account.newsletter": "Newsletter",
-      "account.on": "Vous êtes abonné(e) à la newsletter.", "account.off": "Vous n'êtes pas abonné(e) à la newsletter.",
-      "account.subscribe": "S'abonner à la newsletter", "account.unsubscribe": "Se désabonner",
-      "account.okOff": "Vous avez été désabonné(e) de la newsletter.",
-      "account.okOn": "Merci ! Vous êtes maintenant abonné(e) à la newsletter.",
-      "account.errProfile": "Votre profil n'a pas pu être chargé. Veuillez réessayer plus tard.",
-      "err.network": "Impossible de joindre le serveur. Vérifiez votre connexion Internet.",
-      "err.rate": "Trop de tentatives. Patientez un instant puis réessayez.",
-      "err.exists": "Un compte avec cet e-mail existe déjà.",
-      "err.weak": "Mot de passe trop faible. Choisissez-en un plus long.",
-    },
-
-    // ------------------------------------------------------------ Italiano
-    it: {
-      "nav.home": "Home", "nav.blog": "Blog", "nav.about": "Chi siamo", "nav.contact": "Contatti",
-      "nav.login": "Accedi", "nav.signup": "Registrati", "nav.account": "Il mio account", "nav.admin": "Admin",
-      "nav.logout": "Esci", "nav.menu": "Menu", "nav.homeAria": "{name} - home",
-      "footer.explore": "Esplora", "footer.account": "Il tuo account", "footer.newsletter": "Impostazioni newsletter",
-      "footer.rights": "© {year} {name}. Tutti i diritti riservati.", "footer.tagline": "Articoli curati, scritti con attenzione.",
-      "setup.warning": "<strong>Quasi fatto:</strong> il sito non è ancora collegato a Supabase. Apri <code>js/config.js</code> e incolla l'URL del progetto e la chiave anon (vedi la guida all'installazione).",
-      "common.readMore": "Leggi l'articolo →", "common.notConnected": "Il sito non è ancora collegato a Supabase.",
-      "home.desc": "Un blog moderno con articoli curati.",
-      "home.eyebrow": "Benvenuto", "home.h1": "Idee che meritano di essere lette, condivise con cura.",
-      "home.lead": "Approfondimenti, guide e storie scritte per essere utili e piacevoli da leggere. Scopri gli ultimi articoli, tutti gratuiti.",
-      "home.read": "Leggi il blog", "home.about": "Chi siamo", "home.latestEyebrow": "Appena pubblicati",
-      "home.latestTitle": "Ultimi articoli", "home.viewAll": "Vedi tutti gli articoli →", "home.ctaEyebrow": "Restiamo in contatto",
-      "home.ctaTitle": "Crea il tuo account gratuito",
-      "home.ctaLead": "Unisciti alla community e, se vuoi, iscriviti alla newsletter per conoscere per primo i nuovi articoli.",
-      "home.ctaBtn": "Registrati",
-      "list.loading": "Caricamento degli articoli…", "list.none": "Ancora nessun articolo. Torna presto!",
-      "list.noneHere": "Ancora nessun articolo qui. Torna presto!",
-      "list.error": "Spiacenti, al momento non è stato possibile caricare gli articoli.",
-      "list.notConnected": "Gli articoli appariranno qui non appena il sito sarà collegato a Supabase.",
-      "blog.title": "Blog", "blog.desc": "Leggi tutti gli articoli pubblicati.", "blog.eyebrow": "Blog", "blog.h1": "Tutti gli articoli",
-      "blog.lead": "Lettura gratuita, nessun account necessario.", "blog.all": "Tutti", "blog.filter": "Filtra per categoria",
-      "blog.more": "Carica altri articoli",
-      "article.title": "Articolo", "article.back": "← Tutti gli articoli", "article.loading": "Caricamento dell'articolo…",
-      "article.nfTitle": "Articolo non trovato", "article.nfText": "Questo articolo non esiste o non è più disponibile.",
-      "article.nfBtn": "Torna al blog",
-      "article.draft": "<strong>Anteprima della bozza.</strong> Solo tu puoi vedere questo articolo. Non è ancora pubblicato.",
-      "about.title": "Chi siamo", "about.desc": "Scopri di più su di noi e su ciò di cui scriviamo.", "about.eyebrow": "Chi siamo",
-      "about.h1": "La storia dietro il blog", "about.lead": "Racconta ai visitatori chi sei, di cosa scrivi e perché è importante.",
-      "about.p1": "Questo è il posto in cui presentarti, tu o il tuo marchio. Spiega cosa ti ha spinto a scrivere, a chi si rivolge il blog e cosa possono trovare i lettori.",
-      "about.p2": "Per modificare questo testo, apri js/i18n.js e cambia le righe che iniziano con about. in ogni lingua.",
-      "about.valuesTitle": "I nostri valori",
-      "about.v1t": "Chiarezza", "about.v1d": "Articoli facili da seguire che rispettano il tuo tempo.",
-      "about.v2t": "Qualità", "about.v2d": "Scritti e documentati con cura, mai di fretta.",
-      "about.v3t": "Apertura", "about.v3d": "Ogni articolo è gratuito e accessibile a tutti.",
-      "contact.title": "Contatti", "contact.desc": "Mettiti in contatto con noi.", "contact.eyebrow": "Contatti", "contact.h1": "Scrivici",
-      "contact.lead": "Domande, idee o suggerimenti? Inviaci un messaggio e ti risponderemo il prima possibile.",
-      "contact.mail": "Preferisci l'e-mail? Scrivi a", "contact.name": "Il tuo nome", "contact.email": "La tua e-mail",
-      "contact.message": "Messaggio", "contact.send": "Invia messaggio", "contact.errFill": "Compila tutti i campi.",
-      "contact.errEmail": "Inserisci un indirizzo e-mail valido.", "contact.errSend": "Spiacenti, non è stato possibile inviare il messaggio.",
-      "contact.ok": "Grazie! Il tuo messaggio è stato inviato.", "contact.honey": "Lascia vuoto",
-      "signup.title": "Registrazione", "signup.desc": "Crea il tuo account gratuito.", "signup.h1": "Crea il tuo account",
-      "signup.sub": "È gratis e richiede solo un minuto.", "signup.username": "Nome utente",
-      "signup.usernameHint": "Da 3 a 30 caratteri: lettere, numeri e trattini bassi.", "signup.email": "E-mail",
-      "signup.password": "Password", "signup.passwordHint": "Almeno 8 caratteri.",
-      "signup.newsletter": "Sì, desidero ricevere la newsletter (facoltativo). Puoi annullare l'iscrizione in qualsiasi momento dal tuo account.",
-      "signup.submit": "Crea account", "signup.have": "Hai già un account?", "signup.haveLink": "Accedi",
-      "signup.errUsername": "Il nome utente deve avere da 3 a 30 caratteri: solo lettere, numeri e trattini bassi.",
-      "signup.errPassword": "La password deve avere almeno 8 caratteri.", "signup.creating": "Creazione dell'account...",
-      "signup.taken": "Questo nome utente è già in uso. Scegline un altro.",
-      "signup.confirm": "Quasi fatto! Abbiamo inviato un link di conferma a {email}. Cliccalo per attivare l'account, poi accedi.",
-      "login.title": "Accesso", "login.desc": "Accedi al tuo account.", "login.h1": "Bentornato",
-      "login.sub": "Accedi per gestire il tuo account.", "login.submit": "Accedi", "login.new": "Sei nuovo?",
-      "login.create": "Crea un account", "login.loggingIn": "Accesso in corso...",
-      "login.errInvalid": "E-mail o password non corretta.",
-      "login.errConfirm": "Conferma prima la tua e-mail. Controlla la posta in arrivo per trovare il link di conferma.",
-      "account.title": "Il mio account", "account.desc": "Gestisci il tuo account e la newsletter.", "account.h1": "Il mio account",
-      "account.username": "Nome utente", "account.email": "E-mail", "account.newsletter": "Newsletter",
-      "account.on": "Sei iscritto alla newsletter.", "account.off": "Non sei iscritto alla newsletter.",
-      "account.subscribe": "Iscriviti alla newsletter", "account.unsubscribe": "Annulla l'iscrizione",
-      "account.okOff": "Hai annullato l'iscrizione alla newsletter.",
-      "account.okOn": "Grazie! Ora sei iscritto alla newsletter.",
-      "account.errProfile": "Non è stato possibile caricare il tuo profilo. Riprova più tardi.",
-      "err.network": "Impossibile raggiungere il server. Controlla la connessione a Internet.",
-      "err.rate": "Troppi tentativi. Attendi un momento e riprova.",
-      "err.exists": "Esiste già un account con questa e-mail.",
-      "err.weak": "Password troppo debole. Scegline una più lunga.",
-    },
-
-    // ------------------------------------------------------------ Español
-    es: {
-      "nav.home": "Inicio", "nav.blog": "Blog", "nav.about": "Acerca de", "nav.contact": "Contacto",
-      "nav.login": "Iniciar sesión", "nav.signup": "Registrarse", "nav.account": "Mi cuenta", "nav.admin": "Admin",
-      "nav.logout": "Cerrar sesión", "nav.menu": "Menú", "nav.homeAria": "{name} - inicio",
-      "footer.explore": "Explorar", "footer.account": "Tu cuenta", "footer.newsletter": "Ajustes del boletín",
-      "footer.rights": "© {year} {name}. Todos los derechos reservados.", "footer.tagline": "Artículos meditados, escritos con esmero.",
-      "setup.warning": "<strong>Casi listo:</strong> el sitio aún no está conectado a Supabase. Abre <code>js/config.js</code> y pega la URL de tu proyecto y la clave anon (consulta la guía de configuración).",
-      "common.readMore": "Leer artículo →", "common.notConnected": "El sitio aún no está conectado a Supabase.",
-      "home.desc": "Un blog moderno con artículos meditados.",
-      "home.eyebrow": "Bienvenido", "home.h1": "Ideas que merecen ser leídas, compartidas con cuidado.",
-      "home.lead": "Reflexiones, guías e historias escritas para ser útiles y agradables de leer. Descubre los últimos artículos, todos de acceso libre.",
-      "home.read": "Leer el blog", "home.about": "Quiénes somos", "home.latestEyebrow": "Recién publicado",
-      "home.latestTitle": "Últimos artículos", "home.viewAll": "Ver todos los artículos →", "home.ctaEyebrow": "Seguimos en contacto",
-      "home.ctaTitle": "Crea tu cuenta gratuita",
-      "home.ctaLead": "Únete a la comunidad y, si quieres, suscríbete al boletín para enterarte antes de los nuevos artículos.",
-      "home.ctaBtn": "Registrarse",
-      "list.loading": "Cargando artículos…", "list.none": "Aún no hay artículos. ¡Vuelve pronto!",
-      "list.noneHere": "Aún no hay artículos aquí. ¡Vuelve pronto!",
-      "list.error": "Lo sentimos, no se pudieron cargar los artículos en este momento.",
-      "list.notConnected": "Los artículos aparecerán aquí cuando el sitio esté conectado a Supabase.",
-      "blog.title": "Blog", "blog.desc": "Lee todos los artículos publicados.", "blog.eyebrow": "Blog", "blog.h1": "Todos los artículos",
-      "blog.lead": "Lectura gratuita, sin necesidad de cuenta.", "blog.all": "Todos", "blog.filter": "Filtrar por categoría",
-      "blog.more": "Cargar más artículos",
-      "article.title": "Artículo", "article.back": "← Todos los artículos", "article.loading": "Cargando artículo…",
-      "article.nfTitle": "Artículo no encontrado", "article.nfText": "Este artículo no existe o ya no está disponible.",
-      "article.nfBtn": "Volver al blog",
-      "article.draft": "<strong>Vista previa del borrador.</strong> Solo tú puedes ver este artículo. Aún no está publicado.",
-      "about.title": "Acerca de", "about.desc": "Conoce más sobre nosotros y sobre lo que escribimos.", "about.eyebrow": "Acerca de",
-      "about.h1": "La historia detrás del blog", "about.lead": "Cuenta a tus visitantes quién eres, sobre qué escribes y por qué importa.",
-      "about.p1": "Este es el lugar para presentarte, a ti o a tu marca. Explica qué te inspiró a escribir, a quién va dirigido el blog y qué pueden encontrar los lectores.",
-      "about.p2": "Para cambiar este texto, abre js/i18n.js y edita las líneas que empiezan por about. en cada idioma.",
-      "about.valuesTitle": "Nuestros valores",
-      "about.v1t": "Claridad", "about.v1d": "Artículos fáciles de seguir que respetan tu tiempo.",
-      "about.v2t": "Calidad", "about.v2d": "Escritos e investigados con cuidado, sin prisas.",
-      "about.v3t": "Apertura", "about.v3d": "Todos los artículos son de lectura gratuita para todos.",
-      "contact.title": "Contacto", "contact.desc": "Ponte en contacto con nosotros.", "contact.eyebrow": "Contacto", "contact.h1": "Ponte en contacto",
-      "contact.lead": "¿Preguntas, ideas o comentarios? Envía un mensaje y responderemos lo antes posible.",
-      "contact.mail": "¿Prefieres el correo? Escribe a", "contact.name": "Tu nombre", "contact.email": "Tu correo electrónico",
-      "contact.message": "Mensaje", "contact.send": "Enviar mensaje", "contact.errFill": "Rellena todos los campos.",
-      "contact.errEmail": "Introduce una dirección de correo válida.", "contact.errSend": "Lo sentimos, no se pudo enviar tu mensaje.",
-      "contact.ok": "¡Gracias! Tu mensaje ha sido enviado.", "contact.honey": "Dejar vacío",
-      "signup.title": "Registro", "signup.desc": "Crea tu cuenta gratuita.", "signup.h1": "Crea tu cuenta",
-      "signup.sub": "Es gratis y solo lleva un minuto.", "signup.username": "Nombre de usuario",
-      "signup.usernameHint": "De 3 a 30 caracteres: letras, números y guiones bajos.", "signup.email": "Correo electrónico",
-      "signup.password": "Contraseña", "signup.passwordHint": "Al menos 8 caracteres.",
-      "signup.newsletter": "Sí, quiero recibir el boletín (opcional). Puedes darte de baja en cualquier momento desde tu cuenta.",
-      "signup.submit": "Crear cuenta", "signup.have": "¿Ya tienes una cuenta?", "signup.haveLink": "Inicia sesión",
-      "signup.errUsername": "El nombre de usuario debe tener de 3 a 30 caracteres: solo letras, números y guiones bajos.",
-      "signup.errPassword": "La contraseña debe tener al menos 8 caracteres.", "signup.creating": "Creando tu cuenta...",
-      "signup.taken": "Ese nombre de usuario ya está en uso. Elige otro.",
-      "signup.confirm": "¡Casi listo! Hemos enviado un enlace de confirmación a {email}. Haz clic en él para activar tu cuenta y luego inicia sesión.",
-      "login.title": "Iniciar sesión", "login.desc": "Inicia sesión en tu cuenta.", "login.h1": "Bienvenido de nuevo",
-      "login.sub": "Inicia sesión para gestionar tu cuenta.", "login.submit": "Iniciar sesión", "login.new": "¿Eres nuevo?",
-      "login.create": "Crear una cuenta", "login.loggingIn": "Iniciando sesión...",
-      "login.errInvalid": "Correo o contraseña incorrectos.",
-      "login.errConfirm": "Confirma primero tu correo. Busca el enlace de confirmación en tu bandeja de entrada.",
-      "account.title": "Mi cuenta", "account.desc": "Gestiona tu cuenta y el boletín.", "account.h1": "Mi cuenta",
-      "account.username": "Nombre de usuario", "account.email": "Correo electrónico", "account.newsletter": "Boletín",
-      "account.on": "Estás suscrito al boletín.", "account.off": "No estás suscrito al boletín.",
-      "account.subscribe": "Suscribirme al boletín", "account.unsubscribe": "Darme de baja",
-      "account.okOff": "Te has dado de baja del boletín.",
-      "account.okOn": "¡Gracias! Ahora estás suscrito al boletín.",
-      "account.errProfile": "No se pudo cargar tu perfil. Inténtalo de nuevo más tarde.",
-      "err.network": "No se puede conectar con el servidor. Comprueba tu conexión a Internet.",
-      "err.rate": "Demasiados intentos. Espera un momento e inténtalo de nuevo.",
-      "err.exists": "Ya existe una cuenta con este correo.",
-      "err.weak": "Contraseña demasiado débil. Elige una más larga.",
-    },
-
-    // ------------------------------------------------------------ Deutsch
-    de: {
-      "nav.home": "Startseite", "nav.blog": "Blog", "nav.about": "Über uns", "nav.contact": "Kontakt",
-      "nav.login": "Anmelden", "nav.signup": "Registrieren", "nav.account": "Mein Konto", "nav.admin": "Admin",
-      "nav.logout": "Abmelden", "nav.menu": "Menü", "nav.homeAria": "{name} - Startseite",
-      "footer.explore": "Entdecken", "footer.account": "Ihr Konto", "footer.newsletter": "Newsletter-Einstellungen",
-      "footer.rights": "© {year} {name}. Alle Rechte vorbehalten.", "footer.tagline": "Durchdachte Artikel, mit Sorgfalt geschrieben.",
-      "setup.warning": "<strong>Fast geschafft:</strong> Die Website ist noch nicht mit Supabase verbunden. Öffnen Sie <code>js/config.js</code> und fügen Sie Ihre Projekt-URL und den anon-Schlüssel ein (siehe Einrichtungsanleitung).",
-      "common.readMore": "Artikel lesen →", "common.notConnected": "Die Website ist noch nicht mit Supabase verbunden.",
-      "home.desc": "Ein moderner Blog mit durchdachten Artikeln.",
-      "home.eyebrow": "Willkommen", "home.h1": "Gedanken, die es wert sind, gelesen zu werden – mit Sorgfalt geteilt.",
-      "home.lead": "Einblicke, Ratgeber und Geschichten, die nützlich sind und Freude beim Lesen machen. Entdecken Sie die neuesten Artikel – alle frei zugänglich.",
-      "home.read": "Zum Blog", "home.about": "Über uns", "home.latestEyebrow": "Frisch veröffentlicht",
-      "home.latestTitle": "Neueste Artikel", "home.viewAll": "Alle Artikel ansehen →", "home.ctaEyebrow": "In Kontakt bleiben",
-      "home.ctaTitle": "Kostenloses Konto erstellen",
-      "home.ctaLead": "Werden Sie Teil der Community und abonnieren Sie auf Wunsch den Newsletter, um neue Artikel als Erste zu entdecken.",
-      "home.ctaBtn": "Registrieren",
-      "list.loading": "Artikel werden geladen…", "list.none": "Noch keine Artikel. Schauen Sie bald wieder vorbei!",
-      "list.noneHere": "Hier gibt es noch keine Artikel. Schauen Sie bald wieder vorbei!",
-      "list.error": "Die Artikel konnten leider gerade nicht geladen werden.",
-      "list.notConnected": "Die Artikel erscheinen hier, sobald die Website mit Supabase verbunden ist.",
-      "blog.title": "Blog", "blog.desc": "Lesen Sie alle veröffentlichten Artikel.", "blog.eyebrow": "Blog", "blog.h1": "Alle Artikel",
-      "blog.lead": "Frei lesbar, kein Konto nötig.", "blog.all": "Alle", "blog.filter": "Nach Kategorie filtern",
-      "blog.more": "Weitere Artikel laden",
-      "article.title": "Artikel", "article.back": "← Alle Artikel", "article.loading": "Artikel wird geladen…",
-      "article.nfTitle": "Artikel nicht gefunden", "article.nfText": "Dieser Artikel existiert nicht oder ist nicht mehr verfügbar.",
-      "article.nfBtn": "Zurück zum Blog",
-      "article.draft": "<strong>Entwurfsvorschau.</strong> Nur Sie können diesen Artikel sehen. Er ist noch nicht veröffentlicht.",
-      "about.title": "Über uns", "about.desc": "Erfahren Sie mehr über uns und unsere Themen.", "about.eyebrow": "Über uns",
-      "about.h1": "Die Geschichte hinter dem Blog", "about.lead": "Erzählen Sie Ihren Besuchern, wer Sie sind, worüber Sie schreiben und warum das wichtig ist.",
-      "about.p1": "Hier stellen Sie sich oder Ihre Marke vor. Erklären Sie, was Sie zum Schreiben bewegt hat, an wen sich der Blog richtet und was Leser hier erwartet.",
-      "about.p2": "Um diesen Text zu ändern, öffnen Sie js/i18n.js und bearbeiten Sie in jeder Sprache die Zeilen, die mit about. beginnen.",
-      "about.valuesTitle": "Wofür wir stehen",
-      "about.v1t": "Klarheit", "about.v1d": "Artikel, die leicht verständlich sind und Ihre Zeit respektieren.",
-      "about.v2t": "Qualität", "about.v2d": "Sorgfältig recherchiert und geschrieben, nie hastig.",
-      "about.v3t": "Offenheit", "about.v3d": "Jeder Artikel ist für alle frei lesbar.",
-      "contact.title": "Kontakt", "contact.desc": "Nehmen Sie Kontakt mit uns auf.", "contact.eyebrow": "Kontakt", "contact.h1": "Kontakt aufnehmen",
-      "contact.lead": "Fragen, Ideen oder Feedback? Schicken Sie uns eine Nachricht, wir antworten so schnell wie möglich.",
-      "contact.mail": "Lieber per E-Mail? Schreiben Sie an", "contact.name": "Ihr Name", "contact.email": "Ihre E-Mail",
-      "contact.message": "Nachricht", "contact.send": "Nachricht senden", "contact.errFill": "Bitte füllen Sie alle Felder aus.",
-      "contact.errEmail": "Bitte geben Sie eine gültige E-Mail-Adresse ein.", "contact.errSend": "Ihre Nachricht konnte leider nicht gesendet werden.",
-      "contact.ok": "Vielen Dank! Ihre Nachricht wurde gesendet.", "contact.honey": "Leer lassen",
-      "signup.title": "Registrierung", "signup.desc": "Erstellen Sie Ihr kostenloses Konto.", "signup.h1": "Konto erstellen",
-      "signup.sub": "Kostenlos und in einer Minute erledigt.", "signup.username": "Benutzername",
-      "signup.usernameHint": "3–30 Zeichen: Buchstaben, Zahlen und Unterstriche.", "signup.email": "E-Mail",
-      "signup.password": "Passwort", "signup.passwordHint": "Mindestens 8 Zeichen.",
-      "signup.newsletter": "Ja, ich möchte den Newsletter erhalten (optional). Sie können sich jederzeit in Ihrem Konto abmelden.",
-      "signup.submit": "Konto erstellen", "signup.have": "Sie haben bereits ein Konto?", "signup.haveLink": "Anmelden",
-      "signup.errUsername": "Der Benutzername muss 3–30 Zeichen lang sein: nur Buchstaben, Zahlen und Unterstriche.",
-      "signup.errPassword": "Ihr Passwort muss mindestens 8 Zeichen lang sein.", "signup.creating": "Ihr Konto wird erstellt...",
-      "signup.taken": "Dieser Benutzername ist bereits vergeben. Bitte wählen Sie einen anderen.",
-      "signup.confirm": "Fast geschafft! Wir haben einen Bestätigungslink an {email} gesendet. Klicken Sie darauf, um Ihr Konto zu aktivieren, und melden Sie sich dann an.",
-      "login.title": "Anmeldung", "login.desc": "Melden Sie sich bei Ihrem Konto an.", "login.h1": "Willkommen zurück",
-      "login.sub": "Melden Sie sich an, um Ihr Konto zu verwalten.", "login.submit": "Anmelden", "login.new": "Neu hier?",
-      "login.create": "Konto erstellen", "login.loggingIn": "Anmeldung läuft...",
-      "login.errInvalid": "E-Mail oder Passwort ist falsch.",
-      "login.errConfirm": "Bitte bestätigen Sie zuerst Ihre E-Mail-Adresse. Den Bestätigungslink finden Sie in Ihrem Posteingang.",
-      "account.title": "Mein Konto", "account.desc": "Verwalten Sie Ihr Konto und den Newsletter.", "account.h1": "Mein Konto",
-      "account.username": "Benutzername", "account.email": "E-Mail", "account.newsletter": "Newsletter",
-      "account.on": "Sie haben den Newsletter abonniert.", "account.off": "Sie haben den Newsletter nicht abonniert.",
-      "account.subscribe": "Newsletter abonnieren", "account.unsubscribe": "Abbestellen",
-      "account.okOff": "Sie haben den Newsletter abbestellt.",
-      "account.okOn": "Vielen Dank! Sie haben den Newsletter jetzt abonniert.",
-      "account.errProfile": "Ihr Profil konnte nicht geladen werden. Bitte versuchen Sie es später erneut.",
-      "err.network": "Der Server ist nicht erreichbar. Bitte prüfen Sie Ihre Internetverbindung.",
-      "err.rate": "Zu viele Versuche. Bitte warten Sie einen Moment und versuchen Sie es erneut.",
-      "err.exists": "Für diese E-Mail-Adresse existiert bereits ein Konto.",
-      "err.weak": "Das Passwort ist zu schwach. Bitte wählen Sie ein längeres.",
-    },
   };
 
-  // ---------- pick the language from the browser ----------
-  function detect() {
-    const prefs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || "en"]);
-    for (const p of prefs) {
-      const base = String(p).toLowerCase().split("-")[0];
-      if (DICT[base]) return base;
-    }
-    return "en";
-  }
-
-  // The visitor's own first language (any language, e.g. "uz"), and their answer to the
-  // "translate this article?" question: "yes", "no" or nothing yet.
-  const browserLang = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase().split("-")[0];
-  let choice = "";
-  try { choice = localStorage.getItem("blog-translate") || ""; } catch (e) {}
-  function setChoice(v) { try { localStorage.setItem("blog-translate", v); } catch (e) {} }
-
-  // Someone who said "No, keep it in English" gets the whole site in English.
-  const lang = choice === "no" ? "en" : detect();
-  const locale = LOCALES[lang] || "en-GB";
+  const lang = "en";
+  const locale = "en-GB";
   document.documentElement.lang = lang;
 
   function t(key, vars) {
-    let text = (DICT[lang] && DICT[lang][key]) || DICT.en[key] || key;
+    let text = DICT.en[key] || key;
     if (vars) for (const k in vars) text = text.split("{" + k + "}").join(vars[k]);
     return text;
   }
 
   // Fill every element marked with data-i18n... attributes
-  //   data-i18n="key"        -> text
-  //   data-i18n-html="key"   -> text containing simple HTML from this file
-  //   data-i18n-ph="key"     -> placeholder
-  //   data-i18n-aria="key"   -> aria-label
   function apply(root) {
     const scope = root || document;
     scope.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
@@ -403,20 +98,27 @@
     scope.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   }
 
-  // Texts of the "translate this article?" question ({lang} = the visitor's language name)
+  // The visitor's own first language (any language, e.g. "uz") and their answer to the
+  // "translate this page?" question: "no" (remembered) or nothing yet.
+  const browserLang = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase().split("-")[0];
+  let choice = "";
+  try { choice = localStorage.getItem("blog-translate") || ""; } catch (e) {}
+  function setChoice(v) { try { localStorage.setItem("blog-translate", v); } catch (e) {} }
+
+  // Texts of the question, in the visitor's language when we have it ({lang} = language name)
   const ASK = {
-    en: ["This article is written in English. Would you like to read it in {lang}?", "Yes, translate", "No, keep English"],
-    fr: ["Cet article est écrit en anglais. Voulez-vous le lire en {lang} ?", "Oui, traduire", "Non, garder l'anglais"],
-    it: ["Questo articolo è scritto in inglese. Vuoi leggerlo in {lang}?", "Sì, traduci", "No, resta in inglese"],
-    es: ["Este artículo está escrito en inglés. ¿Quieres leerlo en {lang}?", "Sí, traducir", "No, mantener inglés"],
-    de: ["Dieser Artikel ist auf Englisch geschrieben. Möchten Sie ihn auf {lang} lesen?", "Ja, übersetzen", "Nein, Englisch behalten"],
+    en: ["This page is in English. Would you like to read it in {lang}?", "Yes, translate", "No, keep English"],
+    fr: ["Cette page est en anglais. Voulez-vous la lire en {lang} ?", "Oui, traduire", "Non, garder l'anglais"],
+    it: ["Questa pagina è in inglese. Vuoi leggerla in {lang}?", "Sì, traduci", "No, resta in inglese"],
+    es: ["Esta página está en inglés. ¿Quieres leerla en {lang}?", "Sí, traducir", "No, mantener inglés"],
+    de: ["Diese Seite ist auf Englisch. Möchten Sie sie auf {lang} lesen?", "Ja, übersetzen", "Nein, Englisch behalten"],
   };
   function ask() {
     const a = ASK[browserLang] || ASK.en;
     let name = browserLang;
     try { name = new Intl.DisplayNames([browserLang], { type: "language" }).of(browserLang) || browserLang; } catch (e) {}
-    return { text: a[0].replace("{lang}", name), yes: a[1], no: a[2] };
+    return { text: a[0].replace("{lang}", name), yes: a[1], no: a[2], lang: ASK[browserLang] ? browserLang : "en" };
   }
 
-  window.I18N = { lang, locale, t, apply, supported: Object.keys(DICT), browserLang, choice, setChoice, ask };
+  window.I18N = { lang, locale, t, apply, browserLang, choice, setChoice, ask };
 })();
