@@ -372,7 +372,15 @@
     return "en";
   }
 
-  const lang = detect();
+  // The visitor's own first language (any language, e.g. "uz"), and their answer to the
+  // "translate this article?" question: "yes", "no" or nothing yet.
+  const browserLang = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase().split("-")[0];
+  let choice = "";
+  try { choice = localStorage.getItem("blog-translate") || ""; } catch (e) {}
+  function setChoice(v) { try { localStorage.setItem("blog-translate", v); } catch (e) {} }
+
+  // Someone who said "No, keep it in English" gets the whole site in English.
+  const lang = choice === "no" ? "en" : detect();
   const locale = LOCALES[lang] || "en-GB";
   document.documentElement.lang = lang;
 
@@ -395,5 +403,20 @@
     scope.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   }
 
-  window.I18N = { lang, locale, t, apply, supported: Object.keys(DICT) };
+  // Texts of the "translate this article?" question ({lang} = the visitor's language name)
+  const ASK = {
+    en: ["This article is written in English. Would you like to read it in {lang}?", "Yes, translate", "No, keep English"],
+    fr: ["Cet article est écrit en anglais. Voulez-vous le lire en {lang} ?", "Oui, traduire", "Non, garder l'anglais"],
+    it: ["Questo articolo è scritto in inglese. Vuoi leggerlo in {lang}?", "Sì, traduci", "No, resta in inglese"],
+    es: ["Este artículo está escrito en inglés. ¿Quieres leerlo en {lang}?", "Sí, traducir", "No, mantener inglés"],
+    de: ["Dieser Artikel ist auf Englisch geschrieben. Möchten Sie ihn auf {lang} lesen?", "Ja, übersetzen", "Nein, Englisch behalten"],
+  };
+  function ask() {
+    const a = ASK[browserLang] || ASK.en;
+    let name = browserLang;
+    try { name = new Intl.DisplayNames([browserLang], { type: "language" }).of(browserLang) || browserLang; } catch (e) {}
+    return { text: a[0].replace("{lang}", name), yes: a[1], no: a[2] };
+  }
+
+  window.I18N = { lang, locale, t, apply, supported: Object.keys(DICT), browserLang, choice, setChoice, ask };
 })();

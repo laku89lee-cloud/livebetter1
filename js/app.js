@@ -206,6 +206,33 @@
     if (d && b.dataset.desc) d.setAttribute("content", I18N.t(b.dataset.desc));
   }
 
+  // Article page only: offer to translate the article for visitors whose browser is not English.
+  //  - "No"  -> the whole site is shown in English from now on.
+  //  - "Yes" -> the whole site uses the visitor's language, and the article is shown through
+  //             Google's free page translator (works for any language, in any browser).
+  // Translation needs the real https address of the site, so it does nothing while testing locally.
+  function translatePrompt() {
+    const inTranslator = /\.translate\.goog$/.test(location.hostname);
+    if (inTranslator || I18N.browserLang === "en" || location.protocol !== "https:") return;
+    const go = () => {
+      const host = location.hostname.replace(/-/g, "--").replace(/\./g, "-") + ".translate.goog";
+      const q = new URLSearchParams(location.search);
+      q.set("_x_tr_sl", "en"); q.set("_x_tr_tl", I18N.browserLang); q.set("_x_tr_hl", I18N.browserLang);
+      location.replace("https://" + host + location.pathname + "?" + q.toString());
+    };
+    if (I18N.choice === "yes") return go();
+    if (I18N.choice === "no") return;
+    const a = I18N.ask();
+    const box = document.createElement("div");
+    box.className = "translate-ask";
+    box.setAttribute("role", "dialog");
+    box.setAttribute("lang", I18N.lang);
+    box.innerHTML = `<p>${esc(a.text)}</p><div><button class="btn btn-small" id="tr-yes" type="button">${esc(a.yes)}</button> <button class="btn btn-small btn-ghost" id="tr-no" type="button">${esc(a.no)}</button></div>`;
+    document.body.appendChild(box);
+    box.querySelector("#tr-yes").addEventListener("click", () => { I18N.setChoice("yes"); go(); });
+    box.querySelector("#tr-no").addEventListener("click", () => { I18N.setChoice("no"); location.reload(); });
+  }
+
   async function init() {
     if (S.LOGO_DARK) document.body.classList.add("has-dark-logo");
     // Menu and footer always carry the visitor's language, even on the article page
@@ -228,6 +255,6 @@
 
   window.App = {
     init, db, esc, slugify, formatDate, notice, friendlyError,
-    postCard, POST_FIELDS, getSession, checkAdmin, config: S,
+    postCard, translatePrompt, POST_FIELDS, getSession, checkAdmin, config: S,
   };
 })();

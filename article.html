@@ -45,6 +45,7 @@
       // The article is written in English. Telling the browser so (the page language is English,
       // while the menu and footer keep the visitor's language) lets it offer "Translate this page?".
       document.documentElement.lang = "en";
+      App.translatePrompt();
 
       document.title = post.title + " | " + App.config.NAME;
       const desc = document.querySelector('meta[name="description"]');

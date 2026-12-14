@@ -85,13 +85,15 @@ Other admin tabs: **Categories** (add, rename, delete), **Newsletter subscribers
  
 ## Part 7 · How article translation works (nothing to set up)
  
-You write each article once, in English. The menus, buttons and forms of the site already show themselves in the visitor's browser language (English, French, Italian, Spanish, German).
+You write each article once, in English. When a visitor whose browser is not English opens an article, a small question appears at the bottom of the page: "This article is written in English. Would you like to read it in (their language)?"
  
-For the article text itself the site relies on the translator built into the visitor's browser, which handles many more languages (Uzbek, for example) than we could ever write by hand. The article page is marked as English, so when the visitor's browser language is different, the browser offers **"Translate this page?"** and translates it on a click.
+- **Yes, translate:** the whole site (menus, buttons) uses their browser language, and the article is shown through Google's free page translator, which supports a very large number of languages (Uzbek too).
+- **No, keep English:** the whole site, including menus and footer, stays in English. The answer is remembered in that browser.
  
 Good to know:
-- It is the visitor's browser that offers this, so how it looks depends on their browser and settings. Chrome and Edge do it for most languages, Safari offers it for the languages it supports, and Firefox has its own translation feature. If a visitor does not see the offer, the translate option is in the browser's address-bar or menu.
-- Automatic translations can contain small mistakes. That is normal.
+- The question only appears on your real website address (https), not when you open the files on your own computer.
+- The translation is done by Google's free translator, so it can contain small mistakes. Pages like login or sign-up are best used in the original (untranslated) site.
+- To see the question again, clear the site's data in the browser (or use a private window).
 - Category names (for example "Guides") are shown as you wrote them.
  
 ---
