@@ -203,37 +203,36 @@
     if (d && b.dataset.desc) d.setAttribute("content", I18N.t(b.dataset.desc));
   }
 
-  // Top-of-page question for visitors whose browser is not English (every public page):
-  //  - "Yes" -> the page is shown through Google's free page translator, which translates every
-  //             word on it (menus, buttons, articles) into the visitor's language.
-  //  - "No"  -> the page stays in English and the answer is remembered in that browser.
+  // Visitors whose browser is not English are sent straight to a translated copy of the page,
+  // made by Google's free page translator (every word, in their language, any language).
+  // Add ?notranslate=1 to an address to see the original English page.
   // Translation needs the real https address of the site, so it does nothing while testing locally.
-  function translatePrompt() {
-    const inTranslator = /\.translate\.goog$/.test(location.hostname);
-    if (inTranslator || I18N.browserLang === "en" || I18N.choice === "no" || location.protocol !== "https:") return;
-    const a = I18N.ask();
-    const bar = document.createElement("div");
-    bar.className = "translate-ask";
-    bar.setAttribute("role", "dialog");
-    bar.setAttribute("lang", a.lang);
-    bar.innerHTML = `<p>${esc(a.text)}</p><div><button class="btn btn-small" id="tr-yes" type="button">${esc(a.yes)}</button> <button class="btn btn-small btn-ghost" id="tr-no" type="button">${esc(a.no)}</button></div>`;
-    document.body.prepend(bar);
-    bar.querySelector("#tr-yes").addEventListener("click", () => {
-      const host = location.hostname.replace(/-/g, "--").replace(/\./g, "-") + ".translate.goog";
-      const q = new URLSearchParams(location.search);
-      q.set("_x_tr_sl", "en"); q.set("_x_tr_tl", I18N.browserLang); q.set("_x_tr_hl", I18N.browserLang);
-      location.assign("https://" + host + location.pathname + "?" + q.toString());
-    });
-    bar.querySelector("#tr-no").addEventListener("click", () => { I18N.setChoice("no"); bar.remove(); });
+  function translatePage() {
+    const q = new URLSearchParams(location.search);
+    if (/\.translate\.goog$/.test(location.hostname) || I18N.browserLang === "en"
+        || location.protocol !== "https:" || q.has("notranslate") || /admin/.test(location.pathname)) return false;
+    const host = location.hostname.replace(/-/g, "--").replace(/\./g, "-") + ".translate.goog";
+    q.set("_x_tr_sl", "en"); q.set("_x_tr_tl", I18N.browserLang); q.set("_x_tr_hl", I18N.browserLang);
+    location.replace("https://" + host + location.pathname + "?" + q.toString() + location.hash);
+    return true;
+  }
+
+  // On the translated copy, remove Google's toolbar as soon as it appears.
+  function hideGoogleBar() {
+    if (!/\.translate\.goog$/.test(location.hostname)) return;
+    const kill = () => document.querySelectorAll("#gt-nvframe, .goog-te-banner-frame, body > .skiptranslate").forEach((e) => e.remove());
+    kill();
+    new MutationObserver(kill).observe(document.documentElement, { childList: true, subtree: true });
   }
 
   async function init() {
+    hideGoogleBar();
+    if (translatePage()) return new Promise(() => {});   // leaving for the translated copy
     if (S.LOGO_DARK) document.body.classList.add("has-dark-logo");
     renderFooter();
     renderHeader(null, false);
     I18N.apply(document);
     applyPageMeta();
-    if (!/admin/.test(location.pathname)) translatePrompt();
     if (!configured) {
       showSetupWarning();
       return { db: null, session: null, admin: false, configured: false };

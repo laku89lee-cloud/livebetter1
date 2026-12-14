@@ -1,8 +1,8 @@
 // =====================================================================
 //  TEXTS
 //  The whole site is written in English. Visitors whose browser is in
-//  another language are asked at the top of every page whether they want
-//  the page translated (see translatePrompt in app.js).
+//  another language are sent to an automatically translated copy
+//  (see translatePage in app.js).
 //  To change a wording, edit the line for it below.
 // =====================================================================
 (function () {
@@ -98,27 +98,8 @@
     scope.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
   }
 
-  // The visitor's own first language (any language, e.g. "uz") and their answer to the
-  // "translate this page?" question: "no" (remembered) or nothing yet.
+  // The visitor's own first language (any language, e.g. "uz")
   const browserLang = String((navigator.languages && navigator.languages[0]) || navigator.language || "en").toLowerCase().split("-")[0];
-  let choice = "";
-  try { choice = localStorage.getItem("blog-translate") || ""; } catch (e) {}
-  function setChoice(v) { try { localStorage.setItem("blog-translate", v); } catch (e) {} }
 
-  // Texts of the question, in the visitor's language when we have it ({lang} = language name)
-  const ASK = {
-    en: ["This page is in English. Would you like to read it in {lang}?", "Yes, translate", "No, keep English"],
-    fr: ["Cette page est en anglais. Voulez-vous la lire en {lang} ?", "Oui, traduire", "Non, garder l'anglais"],
-    it: ["Questa pagina è in inglese. Vuoi leggerla in {lang}?", "Sì, traduci", "No, resta in inglese"],
-    es: ["Esta página está en inglés. ¿Quieres leerla en {lang}?", "Sí, traducir", "No, mantener inglés"],
-    de: ["Diese Seite ist auf Englisch. Möchten Sie sie auf {lang} lesen?", "Ja, übersetzen", "Nein, Englisch behalten"],
-  };
-  function ask() {
-    const a = ASK[browserLang] || ASK.en;
-    let name = browserLang;
-    try { name = new Intl.DisplayNames([browserLang], { type: "language" }).of(browserLang) || browserLang; } catch (e) {}
-    return { text: a[0].replace("{lang}", name), yes: a[1], no: a[2], lang: ASK[browserLang] ? browserLang : "en" };
-  }
-
-  window.I18N = { lang, locale, t, apply, browserLang, choice, setChoice, ask };
+  window.I18N = { lang, locale, t, apply, browserLang };
 })();
