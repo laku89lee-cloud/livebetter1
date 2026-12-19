@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+  /* Visitors whose browser is not English go straight to the translated copy, before anything else loads. Add ?notranslate=1 to see the English page. */
+  (function(){var n=(navigator.languages&&navigator.languages[0])||navigator.language||"en",l=n.toLowerCase().split("-")[0],h=location.hostname,q=location.search;
+  if(l==="zh")l=/tw|hk|hant/i.test(n)?"zh-TW":"zh-CN";
+  if(l==="en"||location.protocol!=="https:"||/\.translate\.goog$/.test(h)||/[?&]notranslate(=|&|$)/.test(q))return;
+  window.__redirecting=1;
+  location.replace("https://"+h.replace(/-/g,"--").replace(/\./g,"-")+".translate.goog"+location.pathname+(q?q+"&":"?")+"_x_tr_sl=en&_x_tr_tl="+l+"&_x_tr_hl="+l+location.hash);})();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Guide | My Blog</title>
+  <meta name="description" content="">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body >
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand" href="index.html" aria-label="My Blog - home"><img class="brand-logo" src="images/logo.png" alt="My Blog"></a>
+          <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">
+            <span></span><span></span><span></span>
+          </button>
+          <nav id="main-nav" class="main-nav">
+            <div class="nav-links">
+              <a href="index.html">Home</a>
+              <a href="blog.html">Blog</a>
+              <a href="guides.html">Guides</a>
+              <a href="about.html">About</a>
+              <a href="contact.html">Contact</a>
+            </div>
+            <div class="nav-actions"><a href="login.html" class="btn btn-small btn-ghost">Log in</a>
+         <a href="signup.html" class="btn btn-small">Sign up</a></div>
+          </nav>
+        </div>
+      </header></div>
+
+  <main id="main">
+    <div id="guide-root"><div class="loading" data-i18n="list.loading">Loading&hellip;</div></div>
+  </main>
+  <div id="site-footer">
+      <footer class="site-footer">
+        <div class="container footer-grid">
+          <div>
+            <a class="brand" href="index.html"><img class="footer-logo" src="images/logo.png" alt="My Blog"></a>
+            <p class="footer-tagline">Thoughtful articles, written with care.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="blog.html">Blog</a></li>
+              <li><a href="guides.html">Guides</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Your account</h4>
+            <ul>
+              <li><a href="signup.html">Sign up</a></li>
+              <li><a href="login.html">Log in</a></li>
+              <li><a href="account.html">Newsletter settings</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="container footer-bottom">
+          <p class="footer-note">Some links on this site are affiliate links. If you buy through them we may earn a small commission, at no extra cost to you.</p>
+          <small>© 2026 My Blog. All rights reserved.</small>
+        </div>
+      </footer></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async () => {
+      const t = I18N.t, esc = App.esc;
+      const { db, session, admin, configured } = await App.init();
+      const root = document.getElementById("guide-root");
+      const slug = new URLSearchParams(location.search).get("slug");
+      const notFound = (msg) => { root.innerHTML = `<div class="narrow center" style="padding:6rem 0"><h1>${esc(t("guide.nfTitle"))}</h1><p class="lead" style="margin-inline:auto">${esc(msg || t("guide.nfText"))}</p><a class="btn" href="guides.html">${esc(t("guide.nfBtn"))}</a></div>`; };
+      if (!configured) return notFound(t("common.notConnected"));
+      if (!slug) return notFound();
+
+      const { data: g, error } = await db.from("guides").select(App.GUIDE_FIELDS + ",status,pdf_path").eq("slug", slug).maybeSingle();
+      if (error || !g) return notFound();
+      document.title = g.title + " | " + App.config.NAME;
+      const desc = document.querySelector('meta[name="description"]');
+      if (desc && g.summary) desc.setAttribute("content", g.summary);
+
+      // Does this visitor already have the guide? (the admin always does)
+      let has = !!admin;
+      if (session && !has) {
+        const { data: a } = await db.from("guide_access").select("guide_id").eq("guide_id", g.id).maybeSingle();
+        has = !!a;
+      }
+
+      const here = "guide.html?slug=" + encodeURIComponent(g.slug);
+      function cta() {
+        if (has) return `<p class="notice notice-success no-print">${esc(t("guide.yours"))}</p>
+          <div class="cta-row no-print" id="guide-actions"></div>
+          <p class="hint no-print" id="guide-hint"></p>`;
+        if (g.price_cents > 0) return `<button class="btn" type="button" disabled>${esc(t("guide.paid"))}</button>`;
+        if (!session) return `<a class="btn" href="login.html?next=${encodeURIComponent(here)}">${esc(t("guide.getLogin"))}</a>
+          <p class="hint">${esc(t("guide.loginHint"))}</p>`;
+        return `<button class="btn" id="get-btn" type="button">${esc(t("guide.get"))}</button><div id="get-note" class="notice" hidden style="margin-top:1rem"></div>`;
+      }
+
+      root.innerHTML = `
+        ${g.status !== "published" ? `<div class="setup-warning no-print">${t("guide.draft")}</div>` : ""}
+        <section class="guide-head">
+          <div class="container guide-head-grid">
+            <div class="guide-head-cover no-print">${App.guideCover(g)}</div>
+            <div>
+              <a class="back-link no-print" href="guides.html">${esc(t("guide.back"))}</a>
+              <div class="meta"><span class="tag${g.price_cents ? "" : " tag-free"}">${esc(App.formatPrice(g.price_cents))}</span></div>
+              <h1>${esc(g.title)}</h1>
+              ${g.summary ? `<p class="lead">${esc(g.summary)}</p>` : ""}
+              <div class="guide-cta">${cta()}</div>
+            </div>
+          </div>
+        </section>
+        <section class="guide-body-wrap" id="guide-body" hidden>
+          <article class="article-width prose guide-body" id="guide-content"></article>
+        </section>`;
+
+      async function showContent() {
+        const { data: c, error: e } = await db.from("guide_content").select("content").eq("guide_id", g.id).maybeSingle();
+        if (e || !c) return;
+        const clean = DOMPurify.sanitize((c.content || "").replace(/&nbsp;|\u00a0/g, " "));
+        document.getElementById("guide-content").innerHTML = clean;
+        document.getElementById("guide-body").hidden = false;
+        return clean.replace(/<[^>]*>/g, "").trim().length > 0 || /<img/.test(clean);
+      }
+
+      // The buttons: the translatable text version, and the original PDF if there is one
+      async function pdfLink(download) {
+        const { data, error: e } = await db.storage.from("guide-pdfs")
+          .createSignedUrl(g.pdf_path, 300, download ? { download: g.slug + ".pdf" } : undefined);
+        return e ? null : data.signedUrl;
+      }
+      async function showActions() {
+        const box = document.getElementById("guide-actions");
+        const hint = document.getElementById("guide-hint");
+        if (!box) return;
+        const hasText = await showContent();
+        const hints = [];
+        if (hasText) {
+          box.insertAdjacentHTML("beforeend", `<a class="btn" href="#guide-body">${esc(t("guide.read"))}</a>
+            <button class="btn btn-ghost" id="print-btn" type="button">${esc(t("guide.download"))}</button>`);
+          document.getElementById("print-btn").addEventListener("click", () => window.print());
+          hints.push(t("guide.downloadHint"));
+        }
+        if (g.pdf_path) {
+          box.insertAdjacentHTML("beforeend", `<button class="btn btn-ghost" id="pdf-read" type="button">${esc(t("guide.pdfRead"))}</button>
+            <button class="btn btn-ghost" id="pdf-get" type="button">${esc(t("guide.pdfDownload"))}</button>`);
+          const open = (download) => async () => {
+            const w = download ? null : window.open("", "_blank");   // opened first so the browser allows it
+            const url = await pdfLink(download);
+            if (!url) { if (w) w.close(); return alert(t("guide.pdfErr")); }
+            if (download) location.href = url; else w.location.href = url;
+          };
+          document.getElementById("pdf-read").addEventListener("click", open(false));
+          document.getElementById("pdf-get").addEventListener("click", open(true));
+          hints.push(t("guide.pdfHint"));
+        }
+        hint.textContent = hints.join(" ");
+      }
+
+      if (has) showActions();
+      const get = document.getElementById("get-btn");
+      if (get) get.addEventListener("click", async () => {
+        const note = document.getElementById("get-note");
+        get.disabled = true; get.textContent = t("guide.unlocking");
+        const { error: err } = await db.from("guide_access").insert({ guide_id: g.id });
+        if (err && err.code !== "23505") {    // 23505 = already unlocked, which is fine
+          get.disabled = false; get.textContent = t("guide.get");
+          return App.notice(note, "error", t("guide.unlockErr"));
+        }
+        has = true;
+        root.querySelector(".guide-cta").innerHTML = cta();
+        await showActions();
+      });
+    })();
+  </script>
+</body>
+</html>

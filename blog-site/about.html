@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+  /* Visitors whose browser is not English go straight to the translated copy, before anything else loads. Add ?notranslate=1 to see the English page. */
+  (function(){var n=(navigator.languages&&navigator.languages[0])||navigator.language||"en",l=n.toLowerCase().split("-")[0],h=location.hostname,q=location.search;
+  if(l==="zh")l=/tw|hk|hant/i.test(n)?"zh-TW":"zh-CN";
+  if(l==="en"||location.protocol!=="https:"||/\.translate\.goog$/.test(h)||/[?&]notranslate(=|&|$)/.test(q))return;
+  window.__redirecting=1;
+  location.replace("https://"+h.replace(/-/g,"--").replace(/\./g,"-")+".translate.goog"+location.pathname+(q?q+"&":"?")+"_x_tr_sl=en&_x_tr_tl="+l+"&_x_tr_hl="+l+location.hash);})();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>About | My Blog</title>
+  <meta name="description" content="">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-title="about.title" data-desc="about.desc">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand" href="index.html" aria-label="My Blog - home"><img class="brand-logo" src="images/logo.png" alt="My Blog"></a>
+          <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">
+            <span></span><span></span><span></span>
+          </button>
+          <nav id="main-nav" class="main-nav">
+            <div class="nav-links">
+              <a href="index.html">Home</a>
+              <a href="blog.html">Blog</a>
+              <a href="guides.html">Guides</a>
+              <a href="about.html" class="active" aria-current="page">About</a>
+              <a href="contact.html">Contact</a>
+            </div>
+            <div class="nav-actions"><a href="login.html" class="btn btn-small btn-ghost">Log in</a>
+         <a href="signup.html" class="btn btn-small">Sign up</a></div>
+          </nav>
+        </div>
+      </header></div>
+
+  <main id="main">
+    <section class="section">
+      <div class="container two-col">
+        <div>
+          <h1 data-i18n="about.h1">The story behind the blog</h1>
+          <p class="lead" data-i18n="about.lead">Tell your visitors who you are, what you write about and why it matters.</p>
+        </div>
+        <div class="prose" style="font-size:1.05rem;padding:0">
+          <p data-i18n="about.p1">This is the place to introduce yourself or your brand. Explain what inspired you to start writing, who the blog is for and what readers can expect to find here.</p>
+          <p data-i18n="about.p2">To change this text, open js/i18n.js and edit the lines that start with about. in each language.</p>
+        </div>
+      </div>
+    </section>
+    <section class="section section-alt">
+      <div class="container">
+        <h2 data-i18n="about.valuesTitle">What we stand for</h2>
+        <div class="values">
+          <div class="value"><h3 data-i18n="about.v1t">Clarity</h3><p data-i18n="about.v1d">Articles that are easy to follow and respect your time.</p></div>
+          <div class="value"><h3 data-i18n="about.v2t">Quality</h3><p data-i18n="about.v2d">Carefully researched and written, never rushed.</p></div>
+          <div class="value"><h3 data-i18n="about.v3t">Openness</h3><p data-i18n="about.v3d">Every article is free to read for everyone.</p></div>
+        </div>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer">
+      <footer class="site-footer">
+        <div class="container footer-grid">
+          <div>
+            <a class="brand" href="index.html"><img class="footer-logo" src="images/logo.png" alt="My Blog"></a>
+            <p class="footer-tagline">Thoughtful articles, written with care.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="blog.html">Blog</a></li>
+              <li><a href="guides.html">Guides</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Your account</h4>
+            <ul>
+              <li><a href="signup.html">Sign up</a></li>
+              <li><a href="login.html">Log in</a></li>
+              <li><a href="account.html">Newsletter settings</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="container footer-bottom">
+          <p class="footer-note">Some links on this site are affiliate links. If you buy through them we may earn a small commission, at no extra cost to you.</p>
+          <small>© 2026 My Blog. All rights reserved.</small>
+        </div>
+      </footer></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>App.init();</script>
+</body>
+</html>

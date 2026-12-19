@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+  /* Visitors whose browser is not English go straight to the translated copy, before anything else loads. Add ?notranslate=1 to see the English page. */
+  (function(){var n=(navigator.languages&&navigator.languages[0])||navigator.language||"en",l=n.toLowerCase().split("-")[0],h=location.hostname,q=location.search;
+  if(l==="zh")l=/tw|hk|hant/i.test(n)?"zh-TW":"zh-CN";
+  if(l==="en"||location.protocol!=="https:"||/\.translate\.goog$/.test(h)||/[?&]notranslate(=|&|$)/.test(q))return;
+  window.__redirecting=1;
+  location.replace("https://"+h.replace(/-/g,"--").replace(/\./g,"-")+".translate.goog"+location.pathname+(q?q+"&":"?")+"_x_tr_sl=en&_x_tr_tl="+l+"&_x_tr_hl="+l+location.hash);})();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>My Blog</title>
+  <meta name="description" content="">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-title="" data-desc="home.desc">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand" href="index.html" aria-label="My Blog - home"><img class="brand-logo" src="images/logo.png" alt="My Blog"></a>
+          <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">
+            <span></span><span></span><span></span>
+          </button>
+          <nav id="main-nav" class="main-nav">
+            <div class="nav-links">
+              <a href="index.html" class="active" aria-current="page">Home</a>
+              <a href="blog.html">Blog</a>
+              <a href="guides.html">Guides</a>
+              <a href="about.html">About</a>
+              <a href="contact.html">Contact</a>
+            </div>
+            <div class="nav-actions"><a href="login.html" class="btn btn-small btn-ghost">Log in</a>
+         <a href="signup.html" class="btn btn-small">Sign up</a></div>
+          </nav>
+        </div>
+      </header></div>
+
+  <main id="main">
+    <section class="hero">
+      <div class="container hero-grid no-feature" id="hero-grid">
+        <div>
+          <h1 data-i18n="home.h1">Good advice for everyday life</h1>
+          <p class="lead" data-i18n="home.lead">Practical, kind and honest articles for everyday life. Read them all for free, and keep our guides to read online or save as a PDF.</p>
+          <div class="hero-actions">
+            <a class="btn" href="blog.html" data-i18n="home.read">Read the blog</a>
+            <a class="btn btn-ghost" href="guides.html" data-i18n="home.guides">See the guides</a>
+          </div>
+        </div>
+        <div id="featured" hidden></div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="home.latestTitle">Latest articles</h2>
+          <a class="read-more" href="blog.html" data-i18n="home.viewAll">View all articles &rarr;</a>
+        </div>
+        <div id="latest" class="grid"><div class="loading" data-i18n="list.loading">Loading articles&hellip;</div></div>
+        <div id="topics-wrap" hidden style="margin-top:2.6rem">
+          <h3 data-i18n="home.topics">Browse by topic</h3>
+          <div id="topics" class="chips"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-alt" id="guides-section" hidden>
+      <div class="container">
+        <div class="section-head">
+          <div><h2 data-i18n="home.guidesTitle">Guides to keep</h2><p class="muted" style="margin:.4rem 0 0" data-i18n="home.guidesLead">Short, clear guides you can read online or save as a PDF.</p></div>
+          <a class="read-more" href="guides.html" data-i18n="home.guidesAll">All guides &rarr;</a>
+        </div>
+        <div id="home-guides" class="grid grid-guides"></div>
+      </div>
+    </section>
+
+    <section class="section" id="join-cta">
+      <div class="narrow center">
+        <h2 data-i18n="home.ctaTitle">Never miss a new article</h2>
+        <p class="lead" style="margin-inline:auto" data-i18n="home.ctaLead">Create a free account to unlock guides, and tick the newsletter box if you would like to hear about new articles first.</p>
+        <a class="btn" href="signup.html" data-i18n="home.ctaBtn">Create a free account</a>
+      </div>
+    </section>
+  </main>
+  <div id="site-footer">
+      <footer class="site-footer">
+        <div class="container footer-grid">
+          <div>
+            <a class="brand" href="index.html"><img class="footer-logo" src="images/logo.png" alt="My Blog"></a>
+            <p class="footer-tagline">Thoughtful articles, written with care.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="blog.html">Blog</a></li>
+              <li><a href="guides.html">Guides</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Your account</h4>
+            <ul>
+              <li><a href="signup.html">Sign up</a></li>
+              <li><a href="login.html">Log in</a></li>
+              <li><a href="account.html">Newsletter settings</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="container footer-bottom">
+          <p class="footer-note">Some links on this site are affiliate links. If you buy through them we may earn a small commission, at no extra cost to you.</p>
+          <small>© 2026 My Blog. All rights reserved.</small>
+        </div>
+      </footer></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async () => {
+      const t = I18N.t, esc = App.esc;
+      const { db, session, configured } = await App.init();
+      const box = document.getElementById("latest");
+      if (session) document.getElementById("join-cta").hidden = true;
+      if (!configured) { box.innerHTML = `<div class="empty">${esc(t("list.notConnected"))}</div>`; return; }
+
+      // All requests start at the same time
+      const [posts, guides, cats] = await Promise.all([
+        db.from("posts").select(App.POST_FIELDS).eq("status", "published").order("published_at", { ascending: false }).limit(3),
+        db.from("guides").select(App.GUIDE_FIELDS).eq("status", "published").order("published_at", { ascending: false }).limit(3),
+        db.from("categories").select("id,name").order("name"),
+      ]);
+
+      if (posts.error) box.innerHTML = `<div class="empty">${esc(t("list.error"))}</div>`;
+      else box.innerHTML = posts.data.length ? posts.data.map(App.postCard).join("") : `<div class="empty">${esc(t("list.none"))}</div>`;
+
+      const gs = (guides.data || []);
+      if (gs.length) {
+        // The newest free guide (or else the newest guide) is shown next to the welcome text
+        const f = gs.find((g) => !g.price_cents) || gs[0];
+        const el = document.getElementById("featured");
+        el.className = "featured-guide";
+        el.outerHTML = `<a class="featured-guide" href="guide.html?slug=${encodeURIComponent(f.slug)}">
+          ${App.guideCover(f)}
+          <div><span class="tag${f.price_cents ? "" : " tag-free"}">${esc(f.price_cents ? App.formatPrice(f.price_cents) : t("home.featured"))}</span>
+          <h2>${esc(f.title)}</h2>${f.summary ? `<p>${esc(f.summary)}</p>` : ""}
+          <span class="link-like">${esc(t("home.featuredCta"))} &rarr;</span></div></a>`;
+        document.getElementById("hero-grid").classList.remove("no-feature");
+        document.getElementById("home-guides").innerHTML = gs.map(App.guideCard).join("");
+        document.getElementById("guides-section").hidden = false;
+      }
+
+      if (cats.data && cats.data.length) {
+        document.getElementById("topics").innerHTML = cats.data.map((c) => `<a href="blog.html?topic=${encodeURIComponent(c.id)}">${esc(c.name)}</a>`).join("");
+        document.getElementById("topics-wrap").hidden = false;
+      }
+    })();
+  </script>
+</body>
+</html>

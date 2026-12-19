@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+  /* Visitors whose browser is not English go straight to the translated copy, before anything else loads. Add ?notranslate=1 to see the English page. */
+  (function(){var n=(navigator.languages&&navigator.languages[0])||navigator.language||"en",l=n.toLowerCase().split("-")[0],h=location.hostname,q=location.search;
+  if(l==="zh")l=/tw|hk|hant/i.test(n)?"zh-TW":"zh-CN";
+  if(l==="en"||location.protocol!=="https:"||/\.translate\.goog$/.test(h)||/[?&]notranslate(=|&|$)/.test(q))return;
+  window.__redirecting=1;
+  location.replace("https://"+h.replace(/-/g,"--").replace(/\./g,"-")+".translate.goog"+location.pathname+(q?q+"&":"?")+"_x_tr_sl=en&_x_tr_tl="+l+"&_x_tr_hl="+l+location.hash);})();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>My account | My Blog</title>
+  <meta name="description" content="">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-title="account.title" data-desc="account.desc">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand" href="index.html" aria-label="My Blog - home"><img class="brand-logo" src="images/logo.png" alt="My Blog"></a>
+          <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">
+            <span></span><span></span><span></span>
+          </button>
+          <nav id="main-nav" class="main-nav">
+            <div class="nav-links">
+              <a href="index.html">Home</a>
+              <a href="blog.html">Blog</a>
+              <a href="guides.html">Guides</a>
+              <a href="about.html">About</a>
+              <a href="contact.html">Contact</a>
+            </div>
+            <div class="nav-actions"><a href="login.html" class="btn btn-small btn-ghost">Log in</a>
+         <a href="signup.html" class="btn btn-small">Sign up</a></div>
+          </nav>
+        </div>
+      </header></div>
+
+  <main id="main">
+    <div class="form-wrap">
+      <div class="narrow" style="width:min(560px,100% - 2.5rem)">
+        <h1 class="center" style="font-size:2.2rem" data-i18n="account.h1">My account</h1>
+        <div class="form-card" style="margin-top:2rem">
+          <div id="account-notice" class="notice" hidden></div>
+          <div id="account-body"><div class="loading" data-i18n="list.loading">Loading&hellip;</div></div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="site-footer">
+      <footer class="site-footer">
+        <div class="container footer-grid">
+          <div>
+            <a class="brand" href="index.html"><img class="footer-logo" src="images/logo.png" alt="My Blog"></a>
+            <p class="footer-tagline">Thoughtful articles, written with care.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="blog.html">Blog</a></li>
+              <li><a href="guides.html">Guides</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Your account</h4>
+            <ul>
+              <li><a href="signup.html">Sign up</a></li>
+              <li><a href="login.html">Log in</a></li>
+              <li><a href="account.html">Newsletter settings</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="container footer-bottom">
+          <p class="footer-note">Some links on this site are affiliate links. If you buy through them we may earn a small commission, at no extra cost to you.</p>
+          <small>© 2026 My Blog. All rights reserved.</small>
+        </div>
+      </footer></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async () => {
+      const t = I18N.t;
+      const { db, session, configured } = await App.init();
+      const body = document.getElementById("account-body");
+      const note = document.getElementById("account-notice");
+      if (!configured) { body.innerHTML = `<p>${App.esc(t("common.notConnected"))}</p>`; return; }
+      if (!session) { location.replace("login.html"); return; }
+
+      async function render() {
+        const { data: p, error } = await db.from("profiles")
+          .select("username,email,newsletter_consent,newsletter_consent_at").eq("id", session.user.id).maybeSingle();
+        if (error || !p) { body.innerHTML = `<p>${App.esc(t("account.errProfile"))}</p>`; return; }
+        const on = p.newsletter_consent;
+        const { data: mine } = await db.from("guide_access").select("guides(title,slug)").eq("user_id", session.user.id);
+        const myGuides = (mine || []).map((m) => m.guides).filter(Boolean);
+        body.innerHTML = `
+          <dl style="margin:0 0 1.6rem">
+            <dt class="muted" style="font-size:.85rem">${App.esc(t("account.username"))}</dt>
+            <dd style="margin:0 0 1rem;font-weight:600">${App.esc(p.username)}</dd>
+            <dt class="muted" style="font-size:.85rem">${App.esc(t("account.email"))}</dt>
+            <dd style="margin:0;font-weight:600">${App.esc(p.email || session.user.email)}</dd>
+          </dl>
+          <hr style="border:0;border-top:1px solid var(--line);margin:1.5rem 0">
+          <h3>${App.esc(t("account.guides"))}</h3>
+          ${myGuides.length
+            ? `<ul class="plain-list">${myGuides.map((g) => `<li><a href="guide.html?slug=${encodeURIComponent(g.slug)}">${App.esc(g.title)}</a></li>`).join("")}</ul>`
+            : `<p>${App.esc(t("account.noGuides"))} <a href="guides.html">${App.esc(t("account.browseGuides"))}</a></p>`}
+          <hr style="border:0;border-top:1px solid var(--line);margin:1.5rem 0">
+          <h3>${App.esc(t("account.newsletter"))}</h3>
+          <p>${App.esc(on ? t("account.on") : t("account.off"))}</p>
+          <button id="newsletter-btn" class="btn ${on ? "btn-danger-ghost" : ""}" type="button">${App.esc(on ? t("account.unsubscribe") : t("account.subscribe"))}</button>`;
+        document.getElementById("newsletter-btn").addEventListener("click", async (e) => {
+          e.target.disabled = true;
+          const { error: err } = await db.from("profiles")
+            .update({ newsletter_consent: !on, newsletter_consent_at: !on ? new Date().toISOString() : null })
+            .eq("id", session.user.id);
+          if (err) { e.target.disabled = false; return App.notice(note, "error", App.friendlyError(err)); }
+          App.notice(note, "success", on ? t("account.okOff") : t("account.okOn"));
+          render();
+        });
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

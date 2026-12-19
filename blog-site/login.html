@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+  /* Visitors whose browser is not English go straight to the translated copy, before anything else loads. Add ?notranslate=1 to see the English page. */
+  (function(){var n=(navigator.languages&&navigator.languages[0])||navigator.language||"en",l=n.toLowerCase().split("-")[0],h=location.hostname,q=location.search;
+  if(l==="zh")l=/tw|hk|hant/i.test(n)?"zh-TW":"zh-CN";
+  if(l==="en"||location.protocol!=="https:"||/\.translate\.goog$/.test(h)||/[?&]notranslate(=|&|$)/.test(q))return;
+  window.__redirecting=1;
+  location.replace("https://"+h.replace(/-/g,"--").replace(/\./g,"-")+".translate.goog"+location.pathname+(q?q+"&":"?")+"_x_tr_sl=en&_x_tr_tl="+l+"&_x_tr_hl="+l+location.hash);})();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Log in | My Blog</title>
+  <meta name="description" content="">
+  <link rel="icon" href="images/logo.png">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-title="login.title" data-desc="login.desc">
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div id="site-header">
+      <header class="site-header">
+        <div class="container header-inner">
+          <a class="brand" href="index.html" aria-label="My Blog - home"><img class="brand-logo" src="images/logo.png" alt="My Blog"></a>
+          <button class="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="main-nav">
+            <span></span><span></span><span></span>
+          </button>
+          <nav id="main-nav" class="main-nav">
+            <div class="nav-links">
+              <a href="index.html">Home</a>
+              <a href="blog.html">Blog</a>
+              <a href="guides.html">Guides</a>
+              <a href="about.html">About</a>
+              <a href="contact.html">Contact</a>
+            </div>
+            <div class="nav-actions"><a href="login.html" class="btn btn-small btn-ghost">Log in</a>
+         <a href="signup.html" class="btn btn-small">Sign up</a></div>
+          </nav>
+        </div>
+      </header></div>
+
+  <main id="main">
+    <div class="form-wrap">
+      <div class="narrow" style="width:min(440px,100% - 2.5rem)">
+        <h1 class="center" style="font-size:2.2rem" data-i18n="login.h1">Welcome back</h1>
+        <p class="center muted" data-i18n="login.sub">Log in to manage your account.</p>
+        <div class="form-card">
+          <div id="login-notice" class="notice" hidden></div>
+          <form id="login-form" novalidate>
+            <div class="field"><label for="email" data-i18n="signup.email">Email</label><input id="email" type="email" required autocomplete="email"></div>
+            <div class="field"><label for="password" data-i18n="signup.password">Password</label><input id="password" type="password" required autocomplete="current-password"></div>
+            <button class="btn" type="submit" id="login-submit" style="width:100%" data-i18n="login.submit">Log in</button>
+          </form>
+          <p class="form-alt"><span data-i18n="login.new">New here?</span> <a href="signup.html" data-i18n="login.create">Create an account</a></p>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="site-footer">
+      <footer class="site-footer">
+        <div class="container footer-grid">
+          <div>
+            <a class="brand" href="index.html"><img class="footer-logo" src="images/logo.png" alt="My Blog"></a>
+            <p class="footer-tagline">Thoughtful articles, written with care.</p>
+          </div>
+          <div>
+            <h4>Explore</h4>
+            <ul>
+              <li><a href="index.html">Home</a></li>
+              <li><a href="blog.html">Blog</a></li>
+              <li><a href="guides.html">Guides</a></li>
+              <li><a href="about.html">About</a></li>
+              <li><a href="contact.html">Contact</a></li>
+            </ul>
+          </div>
+          <div>
+            <h4>Your account</h4>
+            <ul>
+              <li><a href="signup.html">Sign up</a></li>
+              <li><a href="login.html">Log in</a></li>
+              <li><a href="account.html">Newsletter settings</a></li>
+            </ul>
+          </div>
+        </div>
+        <div class="container footer-bottom">
+          <p class="footer-note">Some links on this site are affiliate links. If you buy through them we may earn a small commission, at no extra cost to you.</p>
+          <small>© 2026 My Blog. All rights reserved.</small>
+        </div>
+      </footer></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/config.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    (async () => {
+      const t = I18N.t;
+      const { db, session, configured } = await App.init();
+      // Arriving from the email confirmation link signs the user in automatically
+      if (session) { location.replace(App.nextUrl()); return; }
+      // Keep the "next page" when moving between the log in and sign up pages
+      const nx = App.nextUrl("");
+      if (nx) document.querySelectorAll(".form-alt a").forEach((a) => { a.href += "?next=" + encodeURIComponent(nx); });
+      const form = document.getElementById("login-form");
+      const note = document.getElementById("login-notice");
+      const btn = document.getElementById("login-submit");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!configured) return App.notice(note, "error", t("common.notConnected"));
+        btn.disabled = true; App.notice(note, "info", t("login.loggingIn"));
+        const { error } = await db.auth.signInWithPassword({ email: form.email.value.trim(), password: form.password.value });
+        btn.disabled = false;
+        if (error) {
+          const msg = /Invalid login/i.test(error.message) ? t("login.errInvalid")
+                    : /not confirmed/i.test(error.message) ? t("login.errConfirm")
+                    : App.friendlyError(error);
+          return App.notice(note, "error", msg);
+        }
+        location.href = App.nextUrl();
+      });
+    })();
+  </script>
+</body>
+</html>

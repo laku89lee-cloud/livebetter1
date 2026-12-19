@@ -21,6 +21,7 @@
   appEl.hidden = false;
 
   let currentTab = "posts";
+  let editorKind = "post";   // "post" (article) or "guide" while the editor is open
   let quill = null;
 
   const say = (type, msg) => { App.notice(note, type, msg); if (msg) window.scrollTo({ top: 0, behavior: "smooth" }); };
@@ -31,12 +32,15 @@
     const b = e.target.closest("button"); if (!b) return;
     showTab(b.dataset.tab);
   });
-  document.getElementById("new-post-btn").addEventListener("click", () => showEditor(null));
+  document.getElementById("new-post-btn").addEventListener("click", () => showEditor(null, currentTab === "guides" ? "guide" : "post"));
 
   function showTab(tab) {
     currentTab = tab; clearSay();
     document.querySelectorAll("#admin-tabs button").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
-    ({ posts: showPosts, categories: showCategories, subscribers: showSubscribers, messages: showMessages })[tab]();
+    const add = document.getElementById("new-post-btn");
+    add.hidden = !(tab === "posts" || tab === "guides");
+    add.textContent = tab === "guides" ? "+ New guide" : "+ New article";
+    ({ posts: showPosts, guides: showGuides, categories: showCategories, subscribers: showSubscribers, messages: showMessages })[tab]();
   }
 
   // =====================================================================
@@ -77,7 +81,43 @@
   }
 
   // =====================================================================
-  //  EDITOR
+  //  GUIDES LIST
+  // =====================================================================
+  async function showGuides() {
+    view.innerHTML = '<div class="loading">Loading&hellip;</div>';
+    const { data, error } = await db.from("guides")
+      .select("id,title,slug,status,price_cents,updated_at").order("updated_at", { ascending: false });
+    if (error) { view.innerHTML = ""; return say("error", App.friendlyError(error)); }
+    if (!data.length) {
+      view.innerHTML = '<div class="empty">You have no guides yet. Click <strong>+ New guide</strong> to write your first one.</div>';
+      return;
+    }
+    view.innerHTML = `<div class="table-wrap"><table class="data">
+      <thead><tr><th>Title</th><th>Price</th><th>Status</th><th>Last edited</th><th></th></tr></thead>
+      <tbody>${data.map((g) => `
+        <tr>
+          <td><strong>${esc(g.title)}</strong></td>
+          <td>${esc(App.formatPrice(g.price_cents))}</td>
+          <td><span class="status status-${g.status}">${g.status === "published" ? "Published" : "Draft"}</span></td>
+          <td>${App.formatDate(g.updated_at)}</td>
+          <td><div class="row-actions">
+            <button class="btn btn-small btn-ghost" data-act="edit" data-id="${g.id}">Edit</button>
+            <a class="btn btn-small btn-ghost" href="guide.html?slug=${encodeURIComponent(g.slug)}" target="_blank" rel="noopener">${g.status === "published" ? "View" : "Preview"}</a>
+            <button class="btn btn-small btn-danger-ghost" data-act="delete" data-id="${g.id}" data-title="${esc(g.title)}">Delete</button>
+          </div></td>
+        </tr>`).join("")}</tbody></table></div>`;
+    view.querySelectorAll("button[data-act]").forEach((b) => b.addEventListener("click", async () => {
+      if (b.dataset.act === "edit") return showEditor(b.dataset.id, "guide");
+      if (!confirm(`Delete "${b.dataset.title}" permanently? People who unlocked it lose access. This cannot be undone.`)) return;
+      const { error: err } = await db.from("guides").delete().eq("id", b.dataset.id);
+      if (err) return say("error", App.friendlyError(err));
+      say("success", "Guide deleted.");
+      showGuides();
+    }));
+  }
+
+  // =====================================================================
+  //  EDITOR (articles and guides)
   // =====================================================================
   async function uploadImage(file) {
     if (!file) return null;
@@ -90,19 +130,19 @@
     return db.storage.from("blog-images").getPublicUrl(path).data.publicUrl;
   }
 
-  function pickFile() {
+  function pickFile(accept) {
     return new Promise((resolve) => {
       const input = document.createElement("input");
-      input.type = "file"; input.accept = "image/jpeg,image/png,image/webp,image/gif";
+      input.type = "file"; input.accept = accept || "image/jpeg,image/png,image/webp,image/gif";
       input.onchange = () => resolve(input.files[0] || null);
       input.click();
     });
   }
 
-  async function uniqueSlug(base, ignoreId) {
+  async function uniqueSlug(base, ignoreId, table) {
     let slug = base || "article", n = 1;
     for (;;) {
-      let q = db.from("posts").select("id").eq("slug", slug).limit(1);
+      let q = db.from(table || "posts").select("id").eq("slug", slug).limit(1);
       if (ignoreId) q = q.neq("id", ignoreId);
       const { data } = await q;
       if (!data || !data.length) return slug;
@@ -110,27 +150,35 @@
     }
   }
 
-  async function showEditor(id) {
+  async function showEditor(id, kind) {
+    const isGuide = kind === "guide";
+    editorKind = isGuide ? "guide" : "post";
+    const noun = isGuide ? "guide" : "article";
     clearSay();
     document.getElementById("admin-tabs").hidden = true;
     document.getElementById("new-post-btn").hidden = true;
     view.innerHTML = '<div class="loading">Loading&hellip;</div>';
 
-    const [{ data: cats }, postRes] = await Promise.all([
-      db.from("categories").select("id,name").order("name"),
-      id ? db.from("posts").select("*").eq("id", id).maybeSingle() : Promise.resolve({ data: null }),
+    const [{ data: cats }, postRes, contentRes] = await Promise.all([
+      isGuide ? Promise.resolve({ data: [] }) : db.from("categories").select("id,name").order("name"),
+      id ? db.from(isGuide ? "guides" : "posts").select("*").eq("id", id).maybeSingle() : Promise.resolve({ data: null }),
+      id && isGuide ? db.from("guide_content").select("content").eq("guide_id", id).maybeSingle() : Promise.resolve({ data: null }),
     ]);
-    const post = postRes.data || { title: "", excerpt: "", content: "", cover_image_url: "", category_id: null, status: "draft", slug: "" };
-    if (id && !postRes.data) { leaveEditor(); return say("error", "Article not found."); }
+    const post = postRes.data || { title: "", excerpt: "", content: "", cover_image_url: "", category_id: null, status: "draft", slug: "", price_cents: 0 };
+    if (id && !postRes.data) { leaveEditor(); return say("error", "Not found."); }
+    if (isGuide) { post.excerpt = post.summary || ""; post.content = (contentRes.data && contentRes.data.content) || ""; }
 
     let cover = post.cover_image_url || "";
+    let pdfFile = null;                       // a PDF chosen now, uploaded when saving
+    let pdfRemoved = false;                   // "Remove PDF" clicked
+    const hadPdf = !!post.pdf_path;
     const isPublished = post.status === "published";
 
     view.innerHTML = `
-      <button class="btn btn-small btn-ghost" id="back-btn" type="button">&larr; Back to articles</button>
+      <button class="btn btn-small btn-ghost" id="back-btn" type="button">&larr; Back to ${noun}s</button>
       <div class="editor-grid" style="margin-top:1.2rem">
         <div>
-          <input class="title-input" id="f-title" type="text" placeholder="Article title" maxlength="200" value="${esc(post.title)}">
+          <input class="title-input" id="f-title" type="text" placeholder="${isGuide ? "Guide" : "Article"} title" maxlength="200" value="${esc(post.title)}">
           <div id="editor-box"></div>
         </div>
         <aside>
@@ -144,6 +192,24 @@
                 : '<button class="btn btn-ghost" id="btn-publish" type="button">Publish now</button>'}
             </div>
           </div>
+          ${isGuide ? `
+          <div class="panel">
+            <h3>Ready-made PDF</h3>
+            <p class="hint" id="pdf-status" style="margin-top:0"></p>
+            <div class="stack">
+              <button class="btn btn-small btn-ghost" id="btn-pdf" type="button">Choose PDF file</button>
+              <button class="btn btn-small btn-ghost" id="btn-pdf-text" type="button">Copy its text into the editor</button>
+              <button class="btn btn-small btn-danger-ghost" id="btn-pdf-remove" type="button">Remove PDF</button>
+            </div>
+            <div class="hint">Made with Canva or any other tool (max 50 MB). Visitors can download it exactly as designed, in English. The text in the editor is what they read, translated, and can save as a PDF in their own language.</div>
+          </div>
+          <div class="panel">
+            <h3>Price</h3>
+            <div class="field" style="margin:0">
+              <input id="f-price" type="number" min="0" step="0.01" value="${((post.price_cents || 0) / 100).toFixed(2)}">
+              <div class="hint">Use 0 for a free guide. Visitors can only unlock free guides by themselves. Paid guides stay locked until a payment provider is connected.</div>
+            </div>
+          </div>` : `
           <div class="panel">
             <h3>Category</h3>
             <div class="field" style="margin:0">
@@ -153,7 +219,7 @@
               </select>
               <div class="hint">Add or rename categories in the Categories tab.</div>
             </div>
-          </div>
+          </div>`}
           <div class="panel">
             <h3>Cover image</h3>
             <div class="cover-preview" id="cover-preview" ${cover ? "" : "hidden"}><img id="cover-img" src="${esc(cover)}" alt=""></div>
@@ -182,7 +248,7 @@
     // Rich-text editor
     quill = new Quill("#editor-box", {
       theme: "snow",
-      placeholder: "Write your article here (in English)...",
+      placeholder: isGuide ? "Write your guide here (in English)..." : "Write your article here (in English)...",
       modules: {
         toolbar: {
           container: [
@@ -222,6 +288,49 @@
       cover = ""; $("#cover-preview").hidden = true; $("#btn-cover").textContent = "Upload image"; $("#btn-cover-remove").hidden = true;
     });
 
+    // ----- ready-made PDF (guides only) -----
+    function refreshPdf() {
+      if (!isGuide) return;
+      const has = pdfFile || (hadPdf && !pdfRemoved);
+      $("#pdf-status").textContent = pdfFile ? `Chosen: ${pdfFile.name} (saved when you click Save or Publish).`
+        : has ? "A PDF is attached." : "No PDF attached.";
+      $("#btn-pdf").textContent = has ? "Replace PDF file" : "Choose PDF file";
+      $("#btn-pdf-text").hidden = !has;
+      $("#btn-pdf-remove").hidden = !has;
+    }
+    if (isGuide) {
+      refreshPdf();
+      $("#btn-pdf").addEventListener("click", async () => {
+        const f = await pickFile("application/pdf");
+        if (!f) return;
+        if (f.size > 50 * 1024 * 1024) return say("error", "This PDF is larger than 50 MB.");
+        pdfFile = f; pdfRemoved = false; refreshPdf();
+      });
+      $("#btn-pdf-remove").addEventListener("click", () => {
+        if (!confirm("Remove the PDF from this guide? (Applied when you save.)")) return;
+        pdfFile = null; pdfRemoved = true; refreshPdf();
+      });
+      $("#btn-pdf-text").addEventListener("click", async () => {
+        const btn = $("#btn-pdf-text");
+        const hasText = quill.getText().trim().length > 0;
+        if (hasText && !confirm("Replace what is in the editor with the text from the PDF?")) return;
+        btn.disabled = true; const label = btn.textContent; btn.textContent = "Reading the PDF…";
+        try {
+          let buf;
+          if (pdfFile) buf = await pdfFile.arrayBuffer();
+          else {
+            const { data, error } = await db.storage.from("guide-pdfs").download(post.pdf_path);
+            if (error) throw error;
+            buf = await data.arrayBuffer();
+          }
+          const html = await PdfText.extract(buf);
+          if (!html.trim()) say("error", "No text was found in this PDF (it may be made of images only). Write the text in the editor instead.");
+          else { quill.clipboard.dangerouslyPasteHTML(html); say("success", "Text copied. Please read it through and tidy it up before publishing."); }
+        } catch (e) { say("error", "The PDF could not be read: " + (e.message || e)); }
+        btn.disabled = false; btn.textContent = label;
+      });
+    }
+
     async function save(targetStatus) {
       const title = $("#f-title").value.trim();
       if (!title) return say("error", "Please enter a title first.");
@@ -230,34 +339,61 @@
       const html = (quill.getSemanticHTML ? quill.getSemanticHTML() : quill.root.innerHTML)
         .replace(/&nbsp;| /g, " ");
       const empty = quill.getText().trim().length === 0 && !html.includes("<img");
-      if (targetStatus === "published" && empty) return say("error", "Please write some text before publishing.");
+      const hasPdf = isGuide && (pdfFile || (hadPdf && !pdfRemoved));
+      if (targetStatus === "published" && empty && !hasPdf) return say("error", "Please write some text (or attach a PDF) before publishing.");
 
       const buttons = view.querySelectorAll("button");
       buttons.forEach((b) => (b.disabled = true));
-      const slug = await uniqueSlug(App.slugify($("#f-slug").value.trim() || title), currentId);
+      const slug = await uniqueSlug(App.slugify($("#f-slug").value.trim() || title), currentId, isGuide ? "guides" : "posts");
       const wasPublished = post.status === "published";
 
       const record = {
         title, slug,
-        excerpt: $("#f-excerpt").value.trim() || null,
-        content: html,
         cover_image_url: cover || null,
-        category_id: $("#f-category").value || null,
         status: targetStatus,
         published_at: targetStatus === "published" ? (post.published_at || new Date().toISOString()) : post.published_at || null,
       };
+      if (isGuide) {
+        record.summary = $("#f-excerpt").value.trim() || null;
+        record.price_cents = Math.max(0, Math.round((parseFloat($("#f-price").value) || 0) * 100));
+      } else {
+        record.excerpt = $("#f-excerpt").value.trim() || null;
+        record.content = html;
+        record.category_id = $("#f-category").value || null;
+      }
       if (targetStatus === "draft" && !wasPublished) record.published_at = null;
 
+      const table = isGuide ? "guides" : "posts";
       const res = currentId
-        ? await db.from("posts").update(record).eq("id", currentId).select().single()
-        : await db.from("posts").insert(record).select().single();
+        ? await db.from(table).update(record).eq("id", currentId).select().single()
+        : await db.from(table).insert(record).select().single();
+      if (!res.error && isGuide) {
+        // The guide text is stored separately, so only people with access can read it
+        const c = await db.from("guide_content").upsert({ guide_id: res.data.id, content: html });
+        if (c.error) res.error = c.error;
+        // The ready-made PDF goes to a private folder: <guide id>/guide.pdf
+        if (!res.error && (pdfFile || pdfRemoved)) {
+          const path = `${res.data.id}/guide.pdf`;
+          if (pdfFile) {
+            const u = await db.storage.from("guide-pdfs").upload(path, pdfFile, { upsert: true, contentType: "application/pdf" });
+            if (u.error) res.error = u.error;
+          } else {
+            await db.storage.from("guide-pdfs").remove([path]);
+          }
+          if (!res.error) {
+            const m = await db.from("guides").update({ pdf_path: pdfFile ? path : null }).eq("id", res.data.id);
+            if (m.error) res.error = m.error;
+          }
+        }
+      }
       buttons.forEach((b) => (b.disabled = false));
       if (res.error) return say("error", App.friendlyError(res.error));
 
       leaveEditor();
+      const Noun = isGuide ? "Guide" : "Article";
       say("success", targetStatus === "published"
-        ? "Article published. Visitors can read it now."
-        : (wasPublished ? "Article is now unpublished (draft)." : "Draft saved."));
+        ? `${Noun} published. Visitors can see it now.`
+        : (wasPublished ? `${Noun} is now unpublished (draft).` : "Draft saved."));
     }
 
     $("#btn-save-draft").addEventListener("click", () => save(isPublished ? "published" : "draft"));
@@ -270,7 +406,7 @@
     quill = null;
     document.getElementById("admin-tabs").hidden = false;
     document.getElementById("new-post-btn").hidden = false;
-    showTab("posts");
+    showTab(editorKind === "guide" ? "guides" : "posts");
   }
 
   // =====================================================================

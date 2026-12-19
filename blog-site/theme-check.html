@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Theme check</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 34rem; margin: 3rem auto; padding: 0 1.25rem; line-height: 1.6; background: #fff; color: #111; }
+    @media (prefers-color-scheme: dark) { body { background: #111; color: #fff; } }
+    .box { padding: 1.2rem 1.4rem; border-radius: 12px; border: 2px solid currentColor; margin: 1.5rem 0; }
+    code { background: rgba(128,128,128,.25); padding: .1em .4em; border-radius: 4px; }
+  </style>
+</head>
+<body>
+  <h1>Theme check</h1>
+  <p>This page shows which colour mode your browser asks websites to use. This page is white in light mode and black in dark mode.</p>
+  <div class="box"><strong id="result">Checking&hellip;</strong></div>
+  <p>If it says <em>dark</em> but you expect light, the setting is in your device or browser (see the guide), not in the website. You can delete <code>theme-check.html</code> afterwards.</p>
+  <script>
+    const q = matchMedia("(prefers-color-scheme: dark)");
+    const show = () => { document.getElementById("result").textContent = q.matches
+      ? "Your browser is asking for DARK mode. The blog will be dark."
+      : "Your browser is asking for LIGHT mode. The blog will be light."; };
+    show(); q.addEventListener("change", show);
+  </script>
+</body>
+</html>

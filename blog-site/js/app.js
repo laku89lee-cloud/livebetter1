@@ -71,6 +71,36 @@
       </article>`;
   }
 
+  // ---------- guides ----------
+  function formatPrice(cents) {
+    if (!cents) return I18N.t("guides.free");
+    try { return new Intl.NumberFormat("en-GB", { style: "currency", currency: S.CURRENCY || "EUR" }).format(cents / 100); }
+    catch (e) { return (cents / 100).toFixed(2); }
+  }
+
+  // The cover of a guide: its image, or (when there is none) a simple book-style cover made from the title
+  function guideCover(g) {
+    const inner = g.cover_image_url
+      ? `<img src="${esc(g.cover_image_url)}" alt="" loading="lazy">`
+      : `<div class="book-title"><span>${esc(g.title)}</span></div>`;
+    return `<div class="guide-cover">${inner}</div>`;
+  }
+
+  function guideCard(g) {
+    const href = `guide.html?slug=${encodeURIComponent(g.slug)}`;
+    return `
+      <article class="card guide-card">
+        <a class="guide-card-media" href="${href}" tabindex="-1" aria-hidden="true">${guideCover(g)}</a>
+        <div class="card-body">
+          <div class="meta"><span class="tag${g.price_cents ? "" : " tag-free"}">${esc(formatPrice(g.price_cents))}</span></div>
+          <h3><a href="${href}">${esc(g.title)}</a></h3>
+          <p>${esc(g.summary || "")}</p>
+          <a class="read-more" href="${href}">${esc(I18N.t("guides.view"))}</a>
+        </div>
+      </article>`;
+  }
+
+  const GUIDE_FIELDS = "id,title,slug,summary,cover_image_url,price_cents,published_at";
   const POST_FIELDS = "id,title,slug,excerpt,cover_image_url,published_at,categories(name,slug)";
 
   // ---------- auth helpers ----------
@@ -95,9 +125,34 @@
     return `<picture><source media="(prefers-color-scheme: dark)" srcset="${esc(S.LOGO_DARK)}">${img(S.LOGO)}</picture>`;
   }
 
+  // The pages already contain the logged-out header and the footer as plain HTML (so a translated
+  // page gets them translated straight away). The code below only draws them when missing,
+  // or when the visitor is logged in and the buttons on the right must change.
+  function bindHeader(el) {
+    const toggle = el.querySelector(".nav-toggle");
+    const nav = el.querySelector(".main-nav");
+    if (!toggle || !nav) return;
+    toggle.addEventListener("click", () => {
+      const open = nav.classList.toggle("open");
+      toggle.setAttribute("aria-expanded", open);
+    });
+  }
+
+  // The baked-in header/footer carry the default name and logo; adjust them to config.js if you changed those.
+  function syncBrand(el) {
+    el.querySelectorAll("img.brand-logo, img.footer-logo").forEach((img) => {
+      if (img.getAttribute("src") !== S.LOGO) img.setAttribute("src", S.LOGO);
+      if (img.getAttribute("alt") !== S.NAME) img.setAttribute("alt", S.NAME);
+    });
+    const home = el.querySelector("a.brand[aria-label]");
+    const label = I18N.t("nav.homeAria", { name: S.NAME });
+    if (home && home.getAttribute("aria-label") !== label) home.setAttribute("aria-label", label);
+  }
+
   function renderHeader(session, admin) {
     const el = document.getElementById("site-header");
     if (!el) return;
+    if (!session && !S.LOGO_DARK && el.querySelector(".site-header")) { syncBrand(el); bindHeader(el); return; }
     const page = location.pathname.split("/").pop() || "index.html";
     const link = (href, label) =>
       `<a href="${href}"${page === href || (href === "index.html" && page === "") ? ' class="active" aria-current="page"' : ""}>${label}</a>`;
@@ -121,6 +176,7 @@
             <div class="nav-links">
               ${link("index.html", t("nav.home"))}
               ${link("blog.html", t("nav.blog"))}
+              ${link("guides.html", t("nav.guides"))}
               ${link("about.html", t("nav.about"))}
               ${link("contact.html", t("nav.contact"))}
             </div>
@@ -129,12 +185,7 @@
         </div>
       </header>`;
 
-    const toggle = el.querySelector(".nav-toggle");
-    const nav = el.querySelector(".main-nav");
-    toggle.addEventListener("click", () => {
-      const open = nav.classList.toggle("open");
-      toggle.setAttribute("aria-expanded", open);
-    });
+    bindHeader(el);
 
     const logout = document.getElementById("logout-btn");
     if (logout) {
@@ -148,6 +199,13 @@
   function renderFooter() {
     const el = document.getElementById("site-footer");
     if (!el) return;
+    if (!S.LOGO_DARK && el.querySelector(".site-footer")) {    // already in the page: only keep name, logo and year up to date
+      syncBrand(el);
+      const small = el.querySelector(".footer-bottom small");
+      const text = I18N.t("footer.rights", { year: new Date().getFullYear(), name: S.NAME });
+      if (small && small.textContent !== text) small.textContent = text;
+      return;
+    }
     const t = I18N.t;
     el.innerHTML = `
       <footer class="site-footer">
@@ -161,6 +219,7 @@
             <ul>
               <li><a href="index.html">${t("nav.home")}</a></li>
               <li><a href="blog.html">${t("nav.blog")}</a></li>
+              <li><a href="guides.html">${t("nav.guides")}</a></li>
               <li><a href="about.html">${t("nav.about")}</a></li>
               <li><a href="contact.html">${t("nav.contact")}</a></li>
             </ul>
@@ -175,6 +234,7 @@
           </div>
         </div>
         <div class="container footer-bottom">
+          <p class="footer-note">${esc(t("footer.affiliate"))}</p>
           <small>${esc(t("footer.rights", { year: new Date().getFullYear(), name: S.NAME }))}</small>
         </div>
       </footer>`;
@@ -203,20 +263,6 @@
     if (d && b.dataset.desc) d.setAttribute("content", I18N.t(b.dataset.desc));
   }
 
-  // Visitors whose browser is not English are sent straight to a translated copy of the page,
-  // made by Google's free page translator (every word, in their language, any language).
-  // Add ?notranslate=1 to an address to see the original English page.
-  // Translation needs the real https address of the site, so it does nothing while testing locally.
-  function translatePage() {
-    const q = new URLSearchParams(location.search);
-    if (/\.translate\.goog$/.test(location.hostname) || I18N.browserLang === "en"
-        || location.protocol !== "https:" || q.has("notranslate") || /admin/.test(location.pathname)) return false;
-    const host = location.hostname.replace(/-/g, "--").replace(/\./g, "-") + ".translate.goog";
-    q.set("_x_tr_sl", "en"); q.set("_x_tr_tl", I18N.browserLang); q.set("_x_tr_hl", I18N.browserLang);
-    location.replace("https://" + host + location.pathname + "?" + q.toString() + location.hash);
-    return true;
-  }
-
   // On the translated copy, remove Google's toolbar as soon as it appears.
   function hideGoogleBar() {
     if (!/\.translate\.goog$/.test(location.hostname)) return;
@@ -227,8 +273,16 @@
 
   async function init() {
     hideGoogleBar();
-    if (translatePage()) return new Promise(() => {});   // leaving for the translated copy
+    if (window.__redirecting) return new Promise(() => {});   // already leaving for the translated copy (see the top of each page)
     if (S.LOGO_DARK) document.body.classList.add("has-dark-logo");
+    // "Skip to content" link for keyboard and screen-reader users
+    const main = document.querySelector("main");
+    if (main && !document.querySelector(".skip-link")) {
+      main.id = "main";
+      const skip = document.createElement("a");
+      skip.className = "skip-link"; skip.href = "#main"; skip.textContent = I18N.t("nav.skip");
+      document.body.prepend(skip);
+    }
     renderFooter();
     renderHeader(null, false);
     I18N.apply(document);
@@ -240,12 +294,19 @@
     const session = await getSession();
     let admin = false;
     if (session) admin = await checkAdmin();
-    renderHeader(session, admin);
+    if (session) renderHeader(session, admin);
     return { db, session, admin, configured: true };
   }
 
+  // Where to go after logging in or signing up: the page the visitor came from (?next=guide.html?slug=x), else the account page.
+  function nextUrl(fallback) {
+    const n = new URLSearchParams(location.search).get("next") || "";
+    return /^[a-z-]+\.html(\?[A-Za-z0-9_=&%.-]*)?$/.test(n) ? n : (fallback || "account.html");
+  }
+
   window.App = {
+    nextUrl,
     init, db, esc, slugify, formatDate, notice, friendlyError,
-    postCard, POST_FIELDS, getSession, checkAdmin, config: S,
+    postCard, guideCard, guideCover, formatPrice, GUIDE_FIELDS, POST_FIELDS, getSession, checkAdmin, config: S,
   };
 })();

@@ -12,19 +12,38 @@
     en: {
       "nav.home": "Home", "nav.blog": "Blog", "nav.about": "About", "nav.contact": "Contact",
       "nav.login": "Log in", "nav.signup": "Sign up", "nav.account": "My account", "nav.admin": "Admin",
-      "nav.logout": "Log out", "nav.menu": "Menu", "nav.homeAria": "{name} - home",
+      "nav.logout": "Log out", "nav.menu": "Menu", "nav.guides": "Guides", "nav.skip": "Skip to content", "nav.homeAria": "{name} - home",
       "footer.explore": "Explore", "footer.account": "Your account", "footer.newsletter": "Newsletter settings",
       "footer.rights": "© {year} {name}. All rights reserved.", "footer.tagline": "Thoughtful articles, written with care.",
+      "footer.affiliate": "Some links on this site are affiliate links. If you buy through them we may earn a small commission, at no extra cost to you.",
       "setup.warning": "<strong>Almost there:</strong> the site is not connected to Supabase yet. Open <code>js/config.js</code> and paste your project URL and anon key (see the setup guide).",
       "common.readMore": "Read article →", "common.notConnected": "The site is not connected to Supabase yet.",
-      "home.desc": "A modern blog with thoughtful articles.",
-      "home.eyebrow": "Welcome", "home.h1": "Ideas worth reading, shared with care.",
-      "home.lead": "Insights, guides and stories written to be useful and a pleasure to read. Explore the latest articles, all free to read.",
-      "home.read": "Read the blog", "home.about": "About us", "home.latestEyebrow": "Fresh from the blog",
-      "home.latestTitle": "Latest articles", "home.viewAll": "View all articles →", "home.ctaEyebrow": "Stay in touch",
-      "home.ctaTitle": "Create your free account",
-      "home.ctaLead": "Join the community and, if you like, subscribe to the newsletter to hear about new articles first.",
-      "home.ctaBtn": "Sign up",
+      "home.desc": "Warm, practical advice on health, cooking and the home. Every article is free to read, and our guides are yours to keep.",
+      "home.h1": "Good advice for everyday life",
+      "home.lead": "Practical, kind and honest articles for everyday life. Read them all for free, and keep our guides to read online or save as a PDF.",
+      "home.read": "Read the blog", "home.guides": "See the guides",
+      "home.featured": "Free guide", "home.featuredCta": "Get this guide",
+      "home.latestTitle": "Latest articles", "home.viewAll": "View all articles →",
+      "home.topics": "Browse by topic",
+      "home.guidesTitle": "Guides to keep", "home.guidesLead": "Short, clear guides you can read online or save as a PDF.", "home.guidesAll": "All guides →",
+      "home.ctaTitle": "Never miss a new article",
+      "home.ctaLead": "Create a free account to unlock guides, and tick the newsletter box if you would like to hear about new articles first.",
+      "home.ctaBtn": "Create a free account",
+      "guides.title": "Guides", "guides.desc": "Clear, practical guides to read online or save as a PDF.", "guides.h1": "Guides to keep",
+      "guides.lead": "Short, practical guides you can read online or save as a PDF. Free ones unlock with one click.",
+      "guides.free": "Free", "guides.view": "View guide →", "guides.none": "Our first guides are on their way. Check back soon!",
+      "guides.error": "Sorry, guides could not be loaded right now.", "guides.notConnected": "Guides will appear here once the site is connected to Supabase.",
+      "guide.back": "← All guides", "guide.nfTitle": "Guide not found", "guide.nfText": "This guide does not exist or is no longer available.",
+      "guide.nfBtn": "Back to the guides", "guide.get": "Get this free guide", "guide.getLogin": "Log in to get this free guide",
+      "guide.paid": "Payments are not open yet. Please check back soon.", "guide.unlocking": "Unlocking…",
+      "guide.unlockErr": "Sorry, we could not unlock this guide. Please try again.", "guide.loginHint": "You need a free account so the guide stays yours.",
+      "guide.yours": "This guide is yours. Read it below or save it as a PDF.", "guide.download": "Save as PDF",
+      "guide.downloadHint": "A print window opens: choose “Save as PDF” as the destination. The PDF will be in the language you are reading.",
+      "guide.read": "Read the guide",
+      "guide.pdfRead": "Read the original PDF", "guide.pdfDownload": "Download the original PDF",
+      "guide.pdfHint": "The original PDF keeps its design and is in English.", "guide.pdfErr": "The PDF could not be opened. Please try again.", "guide.draft": "<strong>Draft preview.</strong> Only you can see this guide. It is not published yet.",
+      "account.guides": "My guides", "account.noGuides": "You have no guides yet.", "account.browseGuides": "Browse the guides",
+      "article.affiliate": "This article may contain affiliate links. If you buy through them we may earn a small commission, at no extra cost to you.",
       "list.loading": "Loading articles…", "list.none": "No articles yet. Check back soon!",
       "list.noneHere": "No articles here yet. Check back soon!", "list.error": "Sorry, articles could not be loaded right now.",
       "list.notConnected": "Articles will appear here once the site is connected to Supabase.",
@@ -92,10 +111,12 @@
   // Fill every element marked with data-i18n... attributes
   function apply(root) {
     const scope = root || document;
-    scope.querySelectorAll("[data-i18n]").forEach((el) => { el.textContent = t(el.dataset.i18n); });
-    scope.querySelectorAll("[data-i18n-html]").forEach((el) => { el.innerHTML = t(el.dataset.i18nHtml); });
-    scope.querySelectorAll("[data-i18n-ph]").forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
-    scope.querySelectorAll("[data-i18n-aria]").forEach((el) => { el.setAttribute("aria-label", t(el.dataset.i18nAria)); });
+    // Only touch what actually differs: the pages already contain the English text, and rewriting
+    // it would make a translated page translate everything a second time.
+    scope.querySelectorAll("[data-i18n]").forEach((el) => { const v = t(el.dataset.i18n); if (el.textContent !== v) el.textContent = v; });
+    scope.querySelectorAll("[data-i18n-html]").forEach((el) => { const v = t(el.dataset.i18nHtml); if (el.innerHTML !== v) el.innerHTML = v; });
+    scope.querySelectorAll("[data-i18n-ph]").forEach((el) => { const v = t(el.dataset.i18nPh); if (el.placeholder !== v) el.placeholder = v; });
+    scope.querySelectorAll("[data-i18n-aria]").forEach((el) => { const v = t(el.dataset.i18nAria); if (el.getAttribute("aria-label") !== v) el.setAttribute("aria-label", v); });
   }
 
   // The visitor's own first language (any language, e.g. "uz")
